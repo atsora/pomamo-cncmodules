@@ -150,7 +150,7 @@ namespace Lemoine.Cnc
           Url;
 
         // Streams navigator
-        var document = new XPathDocument (url);
+        var document = LoadDocument (url);
         m_streamsNavigator = document.CreateNavigator ();
 
         // Namespace

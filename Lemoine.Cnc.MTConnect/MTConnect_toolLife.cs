@@ -84,7 +84,7 @@ namespace Lemoine.Cnc
 
       try {
         // Create a navigator for the assets
-        var document = new XPathDocument (Url.Replace ("current", "assets"));
+        var document = LoadDocument (Url.Replace ("current", "assets"));
         m_assetsNavigator = document.CreateNavigator ();
 
         // Namespace
