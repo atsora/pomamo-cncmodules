@@ -86,7 +86,7 @@ namespace Lemoine.Cnc
     public bool CheckConnection()
     {
       if (m_connectionError) {
-        log.ErrorFormat("Fapi.CheckConnection - a connection error has already been set");
+        log.Error ("Fapi.CheckConnection - a connection error has already been set");
         return false;
       }
       
@@ -103,7 +103,7 @@ namespace Lemoine.Cnc
         var error = FapiCorbaLib.FapiConnect(Hostname, Port, ref m_connectionId);
         
         if (error == FapiError.FCL_RET_EXECUTED) {
-          log.InfoFormat("Fapi.CheckConnection - successfully connected, ConnectionId = '{0}'", m_connectionId);
+          log.Info ($"Fapi.CheckConnection - successfully connected, ConnectionId = '{m_connectionId}'");
           m_reader.ConnectionId = m_connectionId;
         } else {
           m_connectionId = -1;
@@ -126,7 +126,7 @@ namespace Lemoine.Cnc
           if (listenerNumber <= 0)
             throw new Exception("FapiCorbaLib.AddMessageListener returned " + listenerNumber);
         } catch (Exception e) {
-          log.ErrorFormat("Fapi.CheckConnection - couldn't initialize the message listener: {0}", e);
+          log.Error ($"Fapi.CheckConnection - couldn't initialize the message listener: {e}");
         }
       }
       
@@ -143,13 +143,13 @@ namespace Lemoine.Cnc
         try {
           var result = FapiCorbaLib.FapiClose(m_connectionId);
           if (result != FapiError.FCL_RET_EXECUTED) {
-            log.ErrorFormat("Fapi.Disconnect - couldn't disconnect: FapiError '{0}'", result);
+            log.Error ($"Fapi.Disconnect - couldn't disconnect: FapiError '{result}'");
             
             // Try to close all active connections
             FapiCorbaLib.FapiClose(FapiCorbaLib.FCL_INVALID_CONNECTION_ID);
           }
         } catch (Exception e) {
-          log.ErrorFormat("Fapi.Disconnect - couldn't disconnect: {0}", e);
+          log.Error ($"Fapi.Disconnect - couldn't disconnect: {e}");
         }
       }
       
@@ -174,17 +174,19 @@ namespace Lemoine.Cnc
     string GetString(string param, bool cache)
     {
       if (m_connectionError) {
-        log.ErrorFormat("Fapi.GetString - connection error");
+        log.Error ("Fapi.GetString - connection error");
         throw new Exception("Fapi.GetString - connection error");
       }
       if (m_connectionId == -1) {
-        log.ErrorFormat("Fapi.GetString - no connection");
+        log.Error ("Fapi.GetString - no connection");
         throw new Exception("Fapi.GetString - no connection");
       }
       
       // Get the value or throw an exception if not read yet
       string result = m_reader.GetValue(param, cache);
-      log.DebugFormat("Fapi.GetString - the result of the command {0} is {1}", param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Fapi.GetString - the result of the command {param} is {result}");
+      }
       return result;
     }
     
@@ -315,8 +317,7 @@ namespace Lemoine.Cnc
         // Get the programmed feed
         double programmedFeed = GetDouble("F");
         if (programmedFeed <= 0.1) {
-          log.ErrorFormat("Fapi.FeedrateOverride - the programmedFeed={0} is too small " +
-          "to get the feedrate override", programmedFeed);
+          log.Error ($"Fapi.FeedrateOverride - the programmedFeed={programmedFeed} is too small to get the feedrate override");
           throw new Exception("Fapi.FeedrateOverride - too small programmed feedrate");
         }
         
@@ -325,14 +326,15 @@ namespace Lemoine.Cnc
         
         // FEED=50000 looks to be an error
         if (Math.Abs(overridenFeed - 50000.0) <= 0.000001) {
-          log.ErrorFormat("Fapi.FeedrateOverride - FEED=50000 returned => return an exception");
+          log.Error ("Fapi.FeedrateOverride - FEED=50000 returned => return an exception");
           throw new Exception("FEED=50000 error");
         }
         
         // Compute the feedrate override and return it
         int feedrateOverride = (int)(100.0 * overridenFeed / programmedFeed);
-        log.DebugFormat("Fapi.FeedrateOverride - got {0} from overriddenFeed={1} and programmedFeed={2}",
-          feedrateOverride, overridenFeed, programmedFeed);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Fapi.FeedrateOverride - got {feedrateOverride} from overriddenFeed={overridenFeed} and programmedFeed={programmedFeed}");
+        }
         return feedrateOverride;
       }
     }
@@ -348,8 +350,7 @@ namespace Lemoine.Cnc
         // Get the programmed spindle speed
         double programmedSpindleSpeed = GetDouble("S");
         if (programmedSpindleSpeed <= 0.1) {
-          log.ErrorFormat("Fapi.SpindleSpeedOverride - the programmedSpindleSpeed={0} is too small " +
-          "to get the spindle speed override", programmedSpindleSpeed);
+          log.Error ($"Fapi.SpindleSpeedOverride - the programmedSpindleSpeed={programmedSpindleSpeed} is too small to get the spindle speed override");
           throw new Exception("Fapi.SpindleSpeedOverride - too small programmed spindle speed");
         }
         
@@ -358,8 +359,9 @@ namespace Lemoine.Cnc
         
         // Compute the spindle speed override and return it
         int spindleSpeedOverride = (int)(100.0 * overridenSpindleSpeed / programmedSpindleSpeed);
-        log.DebugFormat("Fapi.SpindleSpeedOverride - got {0} from overriddenSpindleSpeed={1} and programmedSpindleSpeed={2}",
-          spindleSpeedOverride, overridenSpindleSpeed, programmedSpindleSpeed);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Fapi.SpindleSpeedOverride - got {spindleSpeedOverride} from overriddenSpindleSpeed={overridenSpindleSpeed} and programmedSpindleSpeed={programmedSpindleSpeed}");
+        }
         return spindleSpeedOverride;
       }
     }

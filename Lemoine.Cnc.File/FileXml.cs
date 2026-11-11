@@ -13,7 +13,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public class FileXml : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     string m_xmlPath;
     TimeSpan m_disconnectTime = TimeSpan.FromSeconds (10);
     
@@ -21,9 +20,7 @@ namespace Lemoine.Cnc
     TimeSpan m_lastWriteAge;
     bool m_error = true;
     XPathNavigator m_pathNavigator;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Path of the XML file
     /// </summary>
@@ -60,7 +57,6 @@ namespace Lemoine.Cnc
     public double LastWriteAgeSeconds {
       get { return this.LastWriteAge.TotalSeconds; }
     }
-    #endregion
 
     #region Constructors
     /// <summary>
@@ -80,7 +76,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// <see cref="IDisposable.Dispose" />
     /// </summary>
@@ -97,10 +92,7 @@ namespace Lemoine.Cnc
     public virtual bool Start ()
     {
       if ( "" == m_xmlPath ) {
-        log.WarnFormat(
-          "Start: " +
-          "no XML path {0}",
-          m_xmlPath);
+        log.Warn ($"Start: no XML path {m_xmlPath}");
         m_error = true;
         return false;
       }
@@ -109,10 +101,7 @@ namespace Lemoine.Cnc
         DateTime lastWriteTime = System.IO.File.GetLastWriteTime (this.m_xmlPath);
         m_lastWriteAge = DateTime.Now - lastWriteTime;
         if (m_lastWriteAge.TotalSeconds < 0) {
-          log.ErrorFormat ("Start: " +
-                           "bad date/time synchronization, " +
-                           "last write time {0} is after now",
-                           lastWriteTime);
+          log.Error ($"Start: bad date/time synchronization, last write time {lastWriteTime} is after now");
           m_lastWriteAge = TimeSpan.FromSeconds (0);
         }
         
@@ -122,10 +111,7 @@ namespace Lemoine.Cnc
         m_error = false;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Start: " +
-                         "following exception occurred: {0}, " +
-                         "=> disconnect",
-                         ex);
+        log.Error ($"Start: following exception occurred: {ex}, => disconnect");
         m_error = true;
         return false;
       }
@@ -154,9 +140,9 @@ namespace Lemoine.Cnc
                    "no node was found");
         throw new Exception ("No node");
       }
-      log.DebugFormat ("GetValidValue: " +
-                       "got {0}",
-                       node.Value);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetValidValue: got {node.Value}");
+      }
       
       return node.Value;
     }
@@ -169,8 +155,7 @@ namespace Lemoine.Cnc
     public string GetString (string xpath)
     {
       if (m_error) {
-        log.ErrorFormat ("GetString: " +
-                         "Error while loading the XML");
+        log.Error ("GetString: Error while loading the XML");
         throw new Exception ("Error while loading XML");
       }
       
@@ -190,7 +175,5 @@ namespace Lemoine.Cnc
       CultureInfo usCultureInfo = new CultureInfo ("en-US");
       return double.Parse (this.GetString (param), usCultureInfo);
     }
-    
-    #endregion
   }
 }

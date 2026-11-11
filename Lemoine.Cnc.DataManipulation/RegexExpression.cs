@@ -21,14 +21,11 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class RegexExpression : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     Regex m_regex = null;
     string m_line = null;
 
     bool error = false;
-    #endregion
 
-    #region Getters / Setters
     public string RegexString
     {
       set {
@@ -50,7 +47,6 @@ namespace Lemoine.Cnc
     {
       get { return error; }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     
@@ -73,8 +69,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
-
     public void SetLine (string param)
     {
       log.Info ($"SetLine: line={param}");
@@ -95,8 +89,6 @@ namespace Lemoine.Cnc
     }
 
 
-
-    #endregion // Methods
 
   }
 }

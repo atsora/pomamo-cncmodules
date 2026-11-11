@@ -13,12 +13,9 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class RunningTime: Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     double? m_previousTime = null;
     double? m_currentTime = null;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// New running time in seconds
     /// </summary>
@@ -33,21 +30,21 @@ namespace Lemoine.Cnc
       get
       {
         if (!m_previousTime.HasValue) {
-          log.DebugFormat ("Running.get: " +
-                           "no previous running time " +
-                           "=> Running could not be determined, throw an exception");
+          if (log.IsDebugEnabled) {
+            log.Debug ("Running.get: no previous running time => Running could not be determined, throw an exception");
+          }
           throw new Exception ("No previous running time");
         }
         else if (!m_currentTime.HasValue) {
-          log.DebugFormat ("Running.get: " +
-                           "no current running time " +
-                           "=> Running could not be determined, throw an exception");
+          if (log.IsDebugEnabled) {
+            log.Debug ("Running.get: no current running time => Running could not be determined, throw an exception");
+          }
           throw new Exception ("No current running time");
         }
         else { // m_previousTime.HasValue && m_currentTime.HasValue
-          log.DebugFormat ("Running.get: " +
-                           "previous={0} VS current={1}",
-                           m_previousTime, m_currentTime);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Running.get: previous={m_previousTime} VS current={m_currentTime}");
+          }
           if (m_currentTime.Value < m_previousTime.Value) {
             m_previousTime = null;
             throw new Exception ("Reset of the times");
@@ -56,7 +53,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>
@@ -77,7 +73,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -104,6 +99,5 @@ namespace Lemoine.Cnc
     {
       return this.Running;
     }
-    #endregion // Methods
   }
 }

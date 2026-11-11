@@ -260,11 +260,7 @@ namespace Lemoine.Cnc
             }
             else { // false == m_echo => try another line
               if (log.IsDebugEnabled) {
-                log.DebugFormat ("GetString ({0}): " +
-                                 "no STX=0x02 characher in {1} " +
-                                 "=> try to read another line",
-                                 request,
-                                 response);
+                log.Debug ($"GetString ({request}): no STX=0x02 characher in {response} => try to read another line");
               }
               continue;
             }

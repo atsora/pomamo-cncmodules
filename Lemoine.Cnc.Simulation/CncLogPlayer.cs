@@ -174,7 +174,9 @@ namespace Lemoine.Cnc
     /// </summary>
     public void Dispose ()
     {
-      log.DebugFormat ("# lines read = {0} # lines match = {1}", m_nbLinesRead, m_nbLinesMatch);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"# lines read = {m_nbLinesRead} # lines match = {m_nbLinesMatch}");
+      }
 
       m_stop = true;
 
@@ -187,7 +189,9 @@ namespace Lemoine.Cnc
     public void Start ()
     {
       if (!m_started) {
-        log.DebugFormat ("Start: begin to start reading the logs");
+        if (log.IsDebugEnabled) {
+          log.Debug ("Start: begin to start reading the logs");
+        }
         var thread = new Thread (ReadLog);
         thread.Start ();
         m_started = true;
@@ -431,7 +435,7 @@ namespace Lemoine.Cnc
           alarms.Add (new CncAlarm (elt));
         }
         catch (Exception e) {
-          log.ErrorFormat ("GetAlarms: couldn't convert element '{0}' into an alarm: {1}", elt, e.ToString ());
+          log.Error ($"GetAlarms: couldn't convert element '{elt}' into an alarm: {e.ToString ()}");
         }
       }
 
@@ -552,7 +556,9 @@ namespace Lemoine.Cnc
             this.CurrentDateTime = dateTime;
           }
           this.NbLinesMatch++;
-          log.DebugFormat ("ProcessLine: read matching line {0}", line);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"ProcessLine: read matching line {line}");
+          }
           string key = m.Groups[3].Value.Trim ();
           string val = m.Groups[4].Value.Trim ();
 
@@ -566,8 +572,9 @@ namespace Lemoine.Cnc
               waitInMs = (int)(waitTime.TotalMilliseconds / m_accelerationFactor);
             }
             if (waitInMs > 0) {
-              log.DebugFormat ("ProcessLine: Must wait for {0} ms: from {1} to {2}", waitInMs,
-                              this.CurrentDateTime, dateTime);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"ProcessLine: Must wait for {waitInMs} ms: from {this.CurrentDateTime} to {dateTime}");
+              }
               DateTime restartDateTime = DateTime.UtcNow.AddMilliseconds (waitInMs);
               this.SleepUntil (restartDateTime);
             }

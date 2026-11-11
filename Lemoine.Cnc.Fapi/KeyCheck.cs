@@ -13,16 +13,13 @@ namespace Lemoine.Cnc
   /// </summary>
   public class KeyCheck
   {
-    #region Members
     int m_connectionId = -1;
     readonly IDictionary<string, IList<string>> m_possibleKeys = new Dictionary<string, IList<string>>();
     readonly IDictionary<string, int> m_subParamNumber = new Dictionary<string, int>();
     bool m_checkPossible = false;
-    #endregion // Members
 
     static readonly ILog log = LogManager.GetLogger("Lemoine.Cnc.In.Fapi");
 
-    #region Methods
     /// <summary>
     /// Reset the possible keys and browse the params
     /// </summary>
@@ -41,7 +38,7 @@ namespace Lemoine.Cnc
           // This is now possible to check keys
           m_checkPossible = true;
         } catch (Exception ex) {
-          log.ErrorFormat("KeyCheck.Initialize - couldn't browse params: {0}", ex);
+          log.Error ($"KeyCheck.Initialize - couldn't browse params: {ex}");
         }
       }
     }
@@ -58,17 +55,17 @@ namespace Lemoine.Cnc
       if (split.Length > 2)
       {
         // Reject keys with too many parts
-        log.ErrorFormat("KeyCheck.CheckKey: invalid key {0} -> too many parts", key);
+        log.Error ($"KeyCheck.CheckKey: invalid key {key} -> too many parts");
       }
       else if (string.IsNullOrEmpty(split[0]) || (split.Length == 2 && string.IsNullOrEmpty(split[1])))
       {
         // Reject keys with a null or empty part
-        log.ErrorFormat("KeyCheck.CheckKey: invalid key {0} -> empty element", key);
+        log.Error ($"KeyCheck.CheckKey: invalid key {key} -> empty element");
       }
       else if (!CheckKey(split[0], split.Length == 2 ? split[1] : ""))
       {
         // Reject keys that are not allowed by the CNC
-        log.ErrorFormat("KeyCheck.CheckKey: invalid key {0} -> not allowed by CNC", key);
+        log.Error ($"KeyCheck.CheckKey: invalid key {key} -> not allowed by CNC");
       }
       else
         valid = true;
@@ -89,7 +86,7 @@ namespace Lemoine.Cnc
             try {
               BrowseSubParams(param, false);
             } catch (Exception ex) {
-              log.ErrorFormat("KeyCheck.CheckKey - couldn't browse the subparams of '{0}': {1}", param, ex);
+              log.Error ($"KeyCheck.CheckKey - couldn't browse the subparams of '{param}': {ex}");
             }
           }
           valid = m_possibleKeys[param] != null && m_possibleKeys[param].Contains(subParam);
@@ -114,9 +111,9 @@ namespace Lemoine.Cnc
       
       // Query
       if (listCommandsInLog)
-        log.FatalFormat("FAPI COMMAND LIST - {0} results", paramNum);
+        log.Fatal ($"FAPI COMMAND LIST - {paramNum} results");
       else
-        log.InfoFormat("KeyCheck.BrowseParams - browsing {0} possible params", paramNum);
+        log.Info ($"KeyCheck.BrowseParams - browsing {paramNum} possible params");
       var error = FapiCorbaLib.GetParList(m_connectionId, names, descriptions, numbers, paramNum);
       
       // Store the results
@@ -130,14 +127,16 @@ namespace Lemoine.Cnc
           
           // Show a log, possibly list everything
           if (listCommandsInLog) {
-            log.FatalFormat("{0} {1}", names[i].msg, descriptions[i].msg);
+            log.Fatal ($"{names[i].msg} {descriptions[i].msg}");
             try {
               BrowseSubParams(names[i].msg, listCommandsInLog);
             } catch (Exception ex) {
-              log.FatalFormat("     /!\\ {0} /!\\", ex.Message);
+              log.Fatal ($"     /!\\ {ex.Message} /!\\");
             }
           } else {
-            log.DebugFormat("KeyCheck.BrowseParam - possible param '{0}' has {1} subparam(s)", names[i].msg, numbers[i]);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"KeyCheck.BrowseParam - possible param '{names[i].msg}' has {numbers[i]} subparam(s)");
+            }
           }
         }
       }
@@ -161,7 +160,7 @@ namespace Lemoine.Cnc
         return; // No need to go further
       
       if (!listCommandsInLog)
-        log.InfoFormat("KeyCheck.BrowseSubParams - browsing {0} subparams of '{1}'", subParamNum, param);
+        log.Info ($"KeyCheck.BrowseSubParams - browsing {subParamNum} subparams of '{param}'");
       
       // Prepare the results
       var names = new FapiCorbaLib.StringName[subParamNum];
@@ -183,13 +182,15 @@ namespace Lemoine.Cnc
           
           // Show a log
           if (listCommandsInLog) {
-            log.FatalFormat("  => {0} - type {1}, size {2}", names[i].msg, types[i].msg, sizes[i]);
+            log.Fatal ($"  => {names[i].msg} - type {types[i].msg}, size {sizes[i]}");
             if (!string.IsNullOrEmpty(values[i].msg))
-              log.FatalFormat("     values: {0}", values[i].msg);
+              log.Fatal ($"     values: {values[i].msg}");
             if (!string.IsNullOrEmpty(descriptions[i].msg))
-              log.FatalFormat("     description: {0}", descriptions[i].msg);
+              log.Fatal ($"     description: {descriptions[i].msg}");
           } else {
-            log.DebugFormat("KeyCheck.BrowseSubParams - param '{0}' has a possible subparam '{1}'", param, names[i].msg);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"KeyCheck.BrowseSubParams - param '{param}' has a possible subparam '{names[i].msg}'");
+            }
           }
         }
       }
@@ -197,6 +198,5 @@ namespace Lemoine.Cnc
       if (!hasValidSubParam)
         throw new Exception("FapiCorbaLib.GetSubParameterInfo returned no valid results");
     }
-    #endregion // Methods
   }
 }

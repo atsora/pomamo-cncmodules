@@ -36,7 +36,6 @@ namespace Lemoine.Cnc
     readonly CncAlarmBuilder m_cncAlarmBuilder = new CncAlarmBuilder ();
     readonly ToolLifeBuilder m_toolLifeBuilder = new ToolLifeBuilder ();
 
-    #region Getters / Setters
     /// <summary>
     /// Host name or IP
     /// </summary>
@@ -108,7 +107,6 @@ namespace Lemoine.Cnc
     /// Acquisition error
     /// </summary>
     public bool AcquisitionError => m_dataRequested && !m_parsers.Any ();
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -138,7 +136,7 @@ namespace Lemoine.Cnc
       m_dataRequested = false;
 
       if (String.IsNullOrEmpty (Login)) {
-        log.WarnFormat ("Start: Cannot initialize a FTP connection with no login");
+        log.Warn ("Start: Cannot initialize a FTP connection with no login");
         return false;
       }
 
@@ -428,7 +426,7 @@ namespace Lemoine.Cnc
           foreach (var symbol in fileContent.Keys) {
             var parts = fileContent[symbol];
             if (parts.Count != 6) {
-              log.WarnFormat ("Wrong number of parts: {0} instead of 6", parts.Count);
+              log.Warn ($"Wrong number of parts: {parts.Count} instead of 6");
             }
             else {
               var alarm = m_cncAlarmBuilder.CreateMaintenanceAlarm (parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
@@ -542,10 +540,10 @@ namespace Lemoine.Cnc
             var parts = fileContent[macroName];
             double value = 0;
             if (parts.Count == 0 || string.IsNullOrEmpty (parts[0])) {
-              log.WarnFormat ("Macro {0} is empty", macroName);
+              log.Warn ($"Macro {macroName} is empty");
             }
             else if (!double.TryParse (parts[0], out value)) {
-              log.WarnFormat ("GetFTPMacroSet: Value {0} of macro {1} cannot be parsed as a double", parts[0], macroName);
+              log.Warn ($"GetFTPMacroSet: Value {parts[0]} of macro {macroName} cannot be parsed as a double");
             }
             else {
               result[macroName] = value;

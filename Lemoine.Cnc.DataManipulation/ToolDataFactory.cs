@@ -12,7 +12,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class ToolDataFactory : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     IDictionary<int, double> m_currentData = null;
     IDictionary<int, double> m_limitData = null;
     IDictionary<int, double> m_warningData = null;
@@ -24,9 +23,7 @@ namespace Lemoine.Cnc
     Lemoine.Core.SharedData.ToolUnit m_toolUnit = Core.SharedData.ToolUnit.NumberOfTimes;
     string m_directionString = "Up";
     Lemoine.Core.SharedData.ToolLifeDirection m_direction = Core.SharedData.ToolLifeDirection.Up;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Get the computed tool life data
     /// </summary>
@@ -46,7 +43,7 @@ namespace Lemoine.Cnc
     public IDictionary<int, double> CurrentToolLife {
       get { return m_currentData; }
       set {
-        log.InfoFormat("ToolDataFactory: received {0} current data", value.Count);
+        log.Info ($"ToolDataFactory: received {value.Count} current data");
         m_currentData = value;
         m_toolLifeData = null;
       }
@@ -60,7 +57,7 @@ namespace Lemoine.Cnc
       get { return m_warningData; }
       set
       {
-        log.InfoFormat ("ToolDataFactory: received {0} warnings", value.Count);
+        log.Info ($"ToolDataFactory: received {value.Count} warnings");
         m_warningData = value;
         m_toolLifeData = null;
       }
@@ -74,7 +71,7 @@ namespace Lemoine.Cnc
       get { return m_limitData; }
       set
       {
-        log.InfoFormat ("ToolDataFactory: received {0} limits", value.Count);
+        log.Info ($"ToolDataFactory: received {value.Count} limits");
         m_limitData = value;
         m_toolLifeData = null;
       }
@@ -88,7 +85,7 @@ namespace Lemoine.Cnc
       get { return m_lengthCompensationData; }
       set
       {
-        log.InfoFormat ("ToolDataFactory: received {0} length compensations", value.Count);
+        log.Info ($"ToolDataFactory: received {value.Count} length compensations");
         m_lengthCompensationData = value;
         m_toolLifeData = null;
       }
@@ -102,7 +99,7 @@ namespace Lemoine.Cnc
       get { return m_diameterCompensationData; }
       set
       {
-        log.InfoFormat ("ToolDataFactory: received {0} diameter compensations", value.Count);
+        log.Info ($"ToolDataFactory: received {value.Count} diameter compensations");
         m_diameterCompensationData = value;
         m_toolLifeData = null;
       }
@@ -160,7 +157,6 @@ namespace Lemoine.Cnc
         ParseDirection (m_directionString);
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructor / Destructor
     /// <summary>
@@ -186,7 +182,6 @@ namespace Lemoine.Cnc
     }
     #endregion Constructor / Destructor
 
-    #region Methods
     void ComputeToolLifeData()
     {
       if (m_currentData == null) {
@@ -289,7 +284,7 @@ namespace Lemoine.Cnc
         AddTool (index, currentValue, warningValue, limitValue, lengthComp, diameterComp);
       }
       
-      log.InfoFormat("ToolDataFactory - Computed {0} tool life data", m_toolLifeData.ToolNumber);
+      log.Info ($"ToolDataFactory - Computed {m_toolLifeData.ToolNumber} tool life data");
     }
 
     void AddTool (int toolNumber, double current, double warning, double limit, double? lengthCompensation, double? diameterCompensation)
@@ -368,7 +363,7 @@ namespace Lemoine.Cnc
         try {
           m_direction = (Lemoine.Core.SharedData.ToolLifeDirection) Enum.Parse (typeof (Lemoine.Core.SharedData.ToolLifeDirection), direction, true);
         } catch (Exception e) {
-          log.WarnFormat ("ToolDataFactory - couldn't parse direction {0}: {1}", direction, e);
+          log.Warn ($"ToolDataFactory - couldn't parse direction {direction}: {e}");
         }
       }
     }
@@ -387,10 +382,9 @@ namespace Lemoine.Cnc
         try {
           m_toolUnit = (Lemoine.Core.SharedData.ToolUnit) Enum.Parse (typeof (Lemoine.Core.SharedData.ToolUnit), unit, true);
         } catch (Exception e) {
-          log.WarnFormat ("ToolDataFactory - couldn't parse unit {0}: {1}", unit, e);
+          log.Warn ($"ToolDataFactory - couldn't parse unit {unit}: {e}");
         }
       }
     }
-    #endregion // Methods
   }
 }

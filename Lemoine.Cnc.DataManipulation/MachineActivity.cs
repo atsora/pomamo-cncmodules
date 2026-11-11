@@ -13,7 +13,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class MachineActivity : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     double m_feedrate = -1.0; // Not set
     double m_feedrateUS = -1.0; // Not set
     double m_feedrateThreshold = 0.5;
@@ -23,9 +22,7 @@ namespace Lemoine.Cnc
     double m_spindleSpeed = 0.0;
     bool m_spindleSpeedSet = false;
     double m_spindleSpeedThreshold = 0.0;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Feedrate threshold in mm
     /// 
@@ -201,7 +198,6 @@ namespace Lemoine.Cnc
         return false;
       }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -222,7 +218,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the internal value
     /// </summary>
@@ -235,6 +230,5 @@ namespace Lemoine.Cnc
       m_spindleSpeedSet = false;
       m_spindleSpeed = 0.0;
     }
-    #endregion
   }
 }

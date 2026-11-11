@@ -40,7 +40,6 @@ namespace Lemoine.Cnc
     /// </summary>
     static readonly string DEFAULT_USER_INFO_KEY_VALUE_SEPARATORS = ":";
     
-    #region Members
     string fileName;
     double timeout = 10; // 10 s by default
     string separators = DEFAULT_SEPARATORS;
@@ -56,9 +55,7 @@ namespace Lemoine.Cnc
     DateTime updateTime = DateTime.UtcNow;
     
     Hashtable data = new Hashtable ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Name of the file to read
     /// </summary>
@@ -150,8 +147,7 @@ namespace Lemoine.Cnc
       get
       {
         if (true == FileError) {
-          log.ErrorFormat ("Running.get: " +
-                           "FileError");
+          log.Error ("Running.get: FileError");
           throw new Exception ("FileError");
         }
         
@@ -160,43 +156,36 @@ namespace Lemoine.Cnc
         if ( (feedString.Length > 0)
             && (!feedString.Equals ("0.00"))) {
           // Real feedrate => Running
-          log.DebugFormat ("Running.get: " +
-                           "got real feedrate {0} => Running",
-                           feedString);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Running.get: got real feedrate {feedString} => Running");
+          }
           return true;
         }
         else { // 2 cases: the file has been updated recently or not
           TimeSpan age = DateTime.UtcNow - updateTime;
           if (age.TotalSeconds < 0) {
-            log.FatalFormat ("Running.get: " +
-                             "unexpected time results, " +
-                             "updateTime {0} UTC is greater than now {1} UTC",
-                             updateTime, DateTime.UtcNow);
+            log.Fatal ($"Running.get: unexpected time results, updateTime {updateTime} UTC is greater than now {DateTime.UtcNow} UTC");
             throw new Exception ("BadTimeResults");
           }
           else if (age.TotalSeconds < this.Timeout) {
             // The file has been updated recently
             // => real idle status
-            log.DebugFormat ("Running.get: " +
-                             "recent file with idle status " +
-                             "=> real idle status " +
-                             "age is {0}",
-                             age);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Running.get: recent file with idle status => real idle status age is {age}");
+            }
             return false;
           }
           else {
             // The file has not been updated for a long time
             // => we suppose the machine is running
-            log.DebugFormat ("Running.get: " +
-                             "old file with idle status " +
-                             "=> suppose the machine is running",
-                             age);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Running.get: old file (age={age}) with idle status => suppose the machine is running");
+            }
             return true;
           }
         }
       }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -217,7 +206,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: read and parse the file
     /// </summary>
@@ -235,9 +223,9 @@ namespace Lemoine.Cnc
           string line = streamReader.ReadLine ();
           if (!line.Equals (header)) {
             // Update updateTime only if the header changed
-            log.DebugFormat ("Start: " +
-                             "header was updated from {0} to {1}",
-                             header, line);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Start: header was updated from {header} to {line}");
+            }
             header = line;
             updateTime = DateTime.UtcNow;
           }
@@ -245,29 +233,25 @@ namespace Lemoine.Cnc
           while (false == streamReader.EndOfStream) {
             line = streamReader.ReadLine ();
             if (line.StartsWith (this.Comment, StringComparison.InvariantCultureIgnoreCase)) {
-              log.DebugFormat ("Start: " +
-                               "{0} is a comment",
-                               line);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: {line} is a comment");
+              }
               continue;
             }
             string [] values = line.Split (this.Separators.ToCharArray (),
                                            2,
                                            StringSplitOptions.RemoveEmptyEntries);
             if (values.Length < 1) {
-              log.InfoFormat ("Start: " +
-                              "got an empty data in line {0}",
-                              line);
+              log.Info ($"Start: got an empty data in line {line}");
             }
             else if (values.Length < 2) {
-              log.WarnFormat ("Start: " +
-                              "no key/value pair in line {0}, got only {1}",
-                              line, values [0]);
+              log.Warn ($"Start: no key/value pair in line {line}, got only {values [0]}");
               data [""] = values [0].Trim ();
             }
             else {
-              log.DebugFormat ("Start: " +
-                               "in line {0} got key/value {1}={2}",
-                               line, values [0], values [1]);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: in line {line} got key/value {values [0]}={values [1]}");
+              }
               string k = values [0].Trim ();
               string v = values [1].Trim ();
               if (k.Equals (UserInfoKey)) { // User info field
@@ -278,23 +262,16 @@ namespace Lemoine.Cnc
                                                              2,
                                                              StringSplitOptions.RemoveEmptyEntries);
                   if (keyvalues.Length < 1) {
-                    log.InfoFormat ("Start: " +
-                                    "got an empty USER INFO in line {0}",
-                                    line);
+                    log.Info ($"Start: got an empty USER INFO in line {line}");
                   }
                   else if (keyvalues.Length < 2) {
-                    log.InfoFormat ("Start: " +
-                                    "not key/value USER INFO pair in line {0}, " +
-                                    "got only {1}, " +
-                                    "=> add {2}={3}",
-                                    line, userInfoValue,
-                                    k, userInfoValue);
+                    log.Info ($"Start: not key/value USER INFO pair in line {line}, got only {userInfoValue}, => add {k}={userInfoValue}");
                     data [k] = userInfoValue;
                   }
                   else {
-                    log.DebugFormat ("Start: " +
-                                     "ine line {0} got USER INFO key/value {1}={2}",
-                                     line, keyvalues [0], keyvalues [1]);
+                    if (log.IsDebugEnabled) {
+                      log.Debug ($"Start: ine line {line} got USER INFO key/value {keyvalues [0]}={keyvalues [1]}");
+                    }
                     data [keyvalues [0]] = keyvalues [1];
                   }
                 }
@@ -307,10 +284,7 @@ namespace Lemoine.Cnc
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Start: " +
-                         "following exception occurred: {0}, " +
-                         "=> set the error property to false",
-                         ex);
+        log.Error ($"Start: following exception occurred: {ex}, => set the error property to false");
         fileError = true;
         throw;
       }
@@ -325,15 +299,13 @@ namespace Lemoine.Cnc
     {
       string trimmedParam = param.Trim ();
       if (data.Contains (trimmedParam)) {
-        log.DebugFormat ("GetString: " +
-                         "get {0} for key {1}",
-                         data [trimmedParam], param);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetString: get {data [trimmedParam]} for key {param}");
+        }
         return data [trimmedParam] as string;
       }
       else {
-        log.ErrorFormat ("GetString: " +
-                         "could not get key {0}",
-                         param);
+        log.Error ($"GetString: could not get key {param}");
         keyNotFound = true;
         throw new Exception ("Unknown key");
       }
@@ -399,6 +371,5 @@ namespace Lemoine.Cnc
     {
       return int.Parse (this.GetString (param).TrimEnd (new char [] {'%'}));
     }
-    #endregion
   }
 }

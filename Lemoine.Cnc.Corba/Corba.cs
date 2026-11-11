@@ -20,7 +20,6 @@ namespace Lemoine.Cnc
   {
     static readonly int RESET_CHANNEL_FREQUENCY = 10;
     
-    #region Members
     NameComponent m_namingContext;
     NameComponent m_objectReference;
     string m_connectionParameter;
@@ -37,9 +36,7 @@ namespace Lemoine.Cnc
     bool m_startOk = true;
     
     int m_corbaErrorCounter = 0;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Corba naming context
     /// 
@@ -57,15 +54,15 @@ namespace Lemoine.Cnc
       {
         string[] values = value.Split (new char [] {'(', ')', '/', ':', '.'});
         if (values.Length > 1) {
-          log.DebugFormat ("NamingContext.set: " +
-                           "set id={0}, kind={1} from {2}",
-                           values[0], values[1], value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"NamingContext.set: set id={values[0]}, kind={values[1]} from {value}");
+          }
           m_namingContext = new NameComponent (values [0], values [1]);
         }
         else {
-          log.DebugFormat ("NamingContext.set: " +
-                           "only one value, use id=kind={0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"NamingContext.set: only one value, use id=kind={value}");
+          }
           m_namingContext = new NameComponent (value, value);
         }
       }
@@ -88,15 +85,15 @@ namespace Lemoine.Cnc
       {
         string[] values = value.Split (new char [] {'(', ')', '/', ':', '.'});
         if (values.Length > 1) {
-          log.DebugFormat ("NamingContext.set: " +
-                           "set id={0}, kind={1} from {2}",
-                           values[0], values[1], value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"NamingContext.set: set id={values[0]}, kind={values[1]} from {value}");
+          }
           m_objectReference = new NameComponent (values [0], values [1]);
         }
         else {
-          log.DebugFormat ("NamingContext.set: " +
-                           "only one value, use id=kind={0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"NamingContext.set: only one value, use id=kind={value}");
+          }
           m_objectReference = new NameComponent (value, value);
         }
       }
@@ -189,17 +186,12 @@ namespace Lemoine.Cnc
           result = m_corbaObject.GetRequirementsError ();
         }
         catch (Exception ex) {
-          log.ErrorFormat ("RemoteRequirementsError: " +
-                           "corbaObject raised {0}" +
-                           "=> disconnect and reset the CORBA channel",
-                           ex);
+          log.Error ($"RemoteRequirementsError: corbaObject raised {ex}=> disconnect and reset the CORBA channel");
           m_isConnected = false;
           ManageCorbaError ();
           throw;
         }
-        log.ErrorFormat ("RemoteRequirementsError.get: " +
-                         "GetRequirementsError returned {0}",
-                         result);
+        log.Error ($"RemoteRequirementsError.get: GetRequirementsError returned {result}");
         return result;
       }
     }
@@ -215,21 +207,15 @@ namespace Lemoine.Cnc
           result = m_corbaObject.GetConnectionError ();
         }
         catch (Exception ex) {
-          log.ErrorFormat ("RemoteConnectionError: " +
-                           "corbaObject raised {0}" +
-                           "=> disconnect and reset the CORBA channel",
-                           ex);
+          log.Error ($"RemoteConnectionError: corbaObject raised {ex}=> disconnect and reset the CORBA channel");
           m_isConnected = false;
           ManageCorbaError ();
           throw;
         }
-        log.ErrorFormat ("RemoteConnectionError.get: " +
-                         "GetConnectionError returned {0}",
-                         result);
+        log.Error ($"RemoteConnectionError.get: GetConnectionError returned {result}");
         return result;
       }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -260,7 +246,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -279,9 +264,7 @@ namespace Lemoine.Cnc
           throw;
         }
         if (null == m_corbaObject) {
-          log.ErrorFormat ("Start: " +
-                           "Corba object {0}/{1} could not be initialized",
-                           m_namingContext, m_objectReference);
+          log.Error ($"Start: Corba object {m_namingContext}/{m_objectReference} could not be initialized");
           return;
         }
         
@@ -419,9 +402,9 @@ namespace Lemoine.Cnc
         throw new Exception ("Remote GetString failed");
       }
       
-      log.DebugFormat ("GetString: " +
-                       "remote method GetString returned {0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetString: remote method GetString returned {result}");
+      }
       if (m_successSleepTime > 0) {
         Thread.Sleep (m_successSleepTime);
       }
@@ -468,9 +451,9 @@ namespace Lemoine.Cnc
         throw new Exception ("Remote GetWString failed");
       }
       
-      log.DebugFormat ("GetWString: " +
-                       "remote method GetString returned {0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetWString: remote method GetString returned {result}");
+      }
       if (m_successSleepTime > 0) {
         Thread.Sleep (m_successSleepTime);
       }
@@ -517,9 +500,9 @@ namespace Lemoine.Cnc
         throw new Exception ("Remote GetInt failed");
       }
       
-      log.DebugFormat ("GetInt: " +
-                       "remote method GetInt returned {0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetInt: remote method GetInt returned {result}");
+      }
       if (m_successSleepTime > 0) {
         Thread.Sleep (m_successSleepTime);
       }
@@ -566,9 +549,9 @@ namespace Lemoine.Cnc
         throw new Exception ("Remote GetLong failed");
       }
       
-      log.DebugFormat ("GetLong: " +
-                       "remote method GetLong returned {0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetLong: remote method GetLong returned {result}");
+      }
       if (m_successSleepTime > 0) {
         Thread.Sleep (m_successSleepTime);
       }
@@ -691,6 +674,5 @@ namespace Lemoine.Cnc
         Thread.Sleep (m_errorSleepTime);
       }
     }
-    #endregion
   }
 }

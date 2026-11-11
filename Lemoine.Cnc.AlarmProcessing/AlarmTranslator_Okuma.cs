@@ -18,13 +18,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public class AlarmTranslator_Okuma : IAlarmTranslator
   {
-    #region Members
     readonly FileDictionary m_fileDictionary = new FileDictionary ();
-    #endregion // Members
 
     static readonly ILog log = LogManager.GetLogger (typeof (AlarmTranslator_Okuma).FullName);
 
-    #region Methods
     /// <summary>
     /// Initialize the alarm translator
     /// </summary>
@@ -41,21 +38,19 @@ namespace Lemoine.Cnc
       if (parameters.ContainsKey ("embedded")) {
         bool result = bool.TryParse (parameters["embedded"], out embedded);
         if (!result) {
-          log.ErrorFormat ("AlarmTranslator_Okuma: couldn't parse {0} as bool", parameters["embedded"]);
+          log.Error ($"AlarmTranslator_Okuma: couldn't parse {parameters["embedded"]} as bool");
         }
       }
 
       try {
         m_fileDictionary.ParseFile (parameters["filepath"], embedded);
         if (m_fileDictionary.Error) {
-          log.ErrorFormat ("AlarmTranslator_Okuma: couldn't initialize the dictionary with the path {0}",
-                          parameters["filepath"]);
+          log.Error ($"AlarmTranslator_Okuma: couldn't initialize the dictionary with the path {parameters["filepath"]}");
           return false;
         }
       }
       catch (Exception e) {
-        log.ErrorFormat ("AlarmTranslator_Okuma: an error occured during the creation of a dictionary with the path {0}: {1}",
-                        parameters["filepath"], e);
+        log.Error ($"AlarmTranslator_Okuma: an error occured during the creation of a dictionary with the path {parameters["filepath"]}: {e}");
         return false;
       }
 
@@ -92,6 +87,5 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Methods
   }
 }

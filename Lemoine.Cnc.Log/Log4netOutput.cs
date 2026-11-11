@@ -17,15 +17,12 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Log4netOutput : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     int m_machineId = 0;
     int m_machineModuleId = 0;
     ILog m_dataLog;
     string m_category;
     bool m_disposed = false;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Machine Id
     /// </summary>
@@ -74,7 +71,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -87,7 +83,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -221,7 +216,6 @@ namespace Lemoine.Cnc
                                                      m_machineId));
       }
     }
-    #endregion // Methods
 
     #region IDisposable
     /// <summary>

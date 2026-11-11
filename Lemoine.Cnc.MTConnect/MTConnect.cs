@@ -188,14 +188,13 @@ namespace Lemoine.Cnc
         if (0 == prefix.Length) {
           // No namespace
           nsManager = null;
-          log.InfoFormat ("Start: no namespace for MTConnect");
+          log.Info ("Start: no namespace for MTConnect");
         }
         else {
           // Default namespace
           nsManager = new XmlNamespaceManager (navigator.NameTable);
           nsManager.AddNamespace (prefix, defaultNs);
-          log.InfoFormat ("Start: use default namespace {0} for MTConnect prefix {1}",
-                          defaultNs, prefix);
+          log.Info ($"Start: use default namespace {defaultNs} for MTConnect prefix {prefix}");
         }
       }
       else {
@@ -438,10 +437,7 @@ namespace Lemoine.Cnc
       }
       else if (!program.Equals (this.m_programName)) {
         if (log.IsDebugEnabled) {
-          log.DebugFormat ("GetProgramName: " +
-                           "program name was updated from {0} to {1} " +
-                           "=> clean the block internal values",
-                           this.m_programName, program);
+          log.Debug ($"GetProgramName: program name was updated from {this.m_programName} to {program} => clean the block internal values");
         }
         this.m_blockValues.Clear ();
         this.m_programName = program;

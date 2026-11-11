@@ -14,11 +14,9 @@ namespace Lemoine.Cnc
   /// </summary>
   public class FapiReader
   {
-    #region Members / Getters / Setters
     readonly ValueStorage m_valueStorage = new ValueStorage();
     readonly KeyCheck m_keyCheck = new KeyCheck();
     readonly IDictionary<string, IList<string>> m_keysToRead = new Dictionary<string, IList<string>>();
-    #endregion // Members / Getters / Setters
     
     static readonly ILog log = LogManager.GetLogger("Lemoine.Cnc.In.Fapi");
     
@@ -33,7 +31,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructor
     
-    #region Getters / Setters
     /// <summary>
     /// Connexion id used to get data
     /// </summary>
@@ -56,9 +53,7 @@ namespace Lemoine.Cnc
     /// => only for a debug reason or for completing the ILMA API documentation
     /// </summary>
     public bool ListCommandsInLog { get; set; }
-    #endregion // Getters / Setters
     
-    #region Methods
     /// <summary>
     /// Start a new reading
     /// </summary>
@@ -117,7 +112,7 @@ namespace Lemoine.Cnc
       bool newKeysAdded = false;
       foreach (var key in keys) {
         if (!m_valueStorage.ContainKey(key)) {
-          log.InfoFormat("FapiReader.StoreKeys - storing key '{0}'", key);
+          log.Info ($"FapiReader.StoreKeys - storing key '{key}'");
           newKeysAdded = true;
           
           // Check the validity of the key and store it if ok
@@ -162,25 +157,17 @@ namespace Lemoine.Cnc
       if (error != FapiError.FCL_RET_EXECUTED) {
         switch (error) {
           case FapiError.FCL_RET_ABORTED:
-            log.ErrorFormat("FapiReader.ReadValues - cannot read {0} with {1} argument(s) " +
-                            "because of a wrong subparameter name or a communication problem",
-                            param, subParams.Count);
+            log.Error ($"FapiReader.ReadValues - cannot read {param} with {subParams.Count} argument(s) because of a wrong subparameter name or a communication problem");
             break;
           case FapiError.FCL_RET_TIMEOUT:
-            log.ErrorFormat("FapiReader.ReadValues - cannot read {0} with {1} argument(s) " +
-                            "because of an operation timeout",
-                            param, subParams.Count);
+            log.Error ($"FapiReader.ReadValues - cannot read {param} with {subParams.Count} argument(s) because of an operation timeout");
             break;
           case FapiError.FCL_RET_FAILED:
-            log.ErrorFormat("FapiReader.ReadValues - cannot read {0} with {1} argument(s) " +
-                            "because of connections problem -> a new connection is required",
-                            param, subParams.Count);
+            log.Error ($"FapiReader.ReadValues - cannot read {param} with {subParams.Count} argument(s) because of connections problem -> a new connection is required");
             ConnectionRequired = true;
             break;
           default:
-            log.ErrorFormat("FapiReader.ReadValues - cannot read {0} with {1} argument(s) " +
-                            "because of the unexpected error '{2}'",
-                            param, subParams.Count, error);
+            log.Error ($"FapiReader.ReadValues - cannot read {param} with {subParams.Count} argument(s) because of the unexpected error '{error}'");
             break;
         }
         
@@ -193,7 +180,7 @@ namespace Lemoine.Cnc
     {
       FapiError error = FapiError.FCL_RET_FAILED;
       string key = GetKey(param, subParam);
-      log.InfoFormat("FapiReader.ReadParameter - read '{0}'", key);
+      log.Info ($"FapiReader.ReadParameter - read '{key}'");
       
       try {
         // Prepare the result
@@ -206,7 +193,7 @@ namespace Lemoine.Cnc
         if (error == FapiError.FCL_RET_EXECUTED)
           m_valueStorage.StoreValue(key, result.ToString());
       } catch (Exception ex) {
-        log.ErrorFormat("FapiReader.ReadParameter - couldn't use 'FapiCorbaLib.FapiReadParameter({1})': {0}", ex, key);
+        log.Error ($"FapiReader.ReadParameter - couldn't use 'FapiCorbaLib.FapiReadParameter({key})': {ex}");
       }
       
       return error;
@@ -218,7 +205,7 @@ namespace Lemoine.Cnc
       var subParamsForLog = subParams[0];
       for (int i = 1; i < subParams.Count; i++)
         subParamsForLog += "|" + subParams[i];
-      log.InfoFormat("FapiReader.ReadParameters - read '{0}/{1}'", param, subParamsForLog);
+      log.Info ($"FapiReader.ReadParameters - read '{param}/{subParamsForLog}'");
       
       try {
         // Format the subParams
@@ -239,7 +226,7 @@ namespace Lemoine.Cnc
           for (int i = 0; i < result.Length; i++)
             m_valueStorage.StoreValue(GetKey(param, subParams[i]), result[i].msg);
       } catch (Exception ex) {
-        log.ErrorFormat("FapiReader.ReadParameters - couldn't use 'FapiCorbaLib.FapiReadParameters': {0}", ex);
+        log.Error ($"FapiReader.ReadParameters - couldn't use 'FapiCorbaLib.FapiReadParameters': {ex}");
       }
       
       return error;
@@ -249,6 +236,5 @@ namespace Lemoine.Cnc
     {
       return string.IsNullOrEmpty(subParam) ? param : param + "/" + subParam;
     }
-    #endregion // Methods
   }
 }

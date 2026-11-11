@@ -16,11 +16,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class AddAlarmNumber : BaseCncModule, ICncModule, IDisposable
   {
-    #region Members
     IList<CncAlarm> m_alarms = new List<CncAlarm> ();
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Alarms
     /// 
@@ -51,7 +48,6 @@ namespace Lemoine.Cnc
     /// Default: ""
     /// </summary>
     public string AlarmType { get; set; } = "";
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>

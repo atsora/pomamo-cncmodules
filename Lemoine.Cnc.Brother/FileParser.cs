@@ -13,11 +13,9 @@ namespace Lemoine.Cnc
   /// </summary>
   internal sealed class FileParser
   {
-    #region Members
     readonly ILog m_log = null;
     readonly string m_fileName = "";
     readonly IDictionary<string, IList<string>> m_sortedContent = new Dictionary<string, IList<string>> ();
-    #endregion // Members
 
     #region Constructors
     /// <summary>
@@ -56,7 +54,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors
 
-    #region Methods
     /// <summary>
     /// Get a string
     /// </summary>
@@ -101,6 +98,5 @@ namespace Lemoine.Cnc
     {
       return m_sortedContent;
     }
-    #endregion // Methods
   }
 }

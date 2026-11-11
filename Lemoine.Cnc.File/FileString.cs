@@ -24,7 +24,6 @@ namespace Lemoine.Cnc
     /// </summary>
     static readonly string DEFAULT_COMMENT = "#";
 
-    #region Members
     string fileName;
     double timeout = double.MaxValue;
     string separators = DEFAULT_SEPARATORS;
@@ -35,9 +34,7 @@ namespace Lemoine.Cnc
     bool keyNotFound = false;
     
     Hashtable data = new Hashtable ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Name of the file to read
     /// </summary>
@@ -92,7 +89,6 @@ namespace Lemoine.Cnc
     public bool KeyNotFound {
       get { return keyNotFound; }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -113,7 +109,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: read and parse the file
     /// </summary>
@@ -127,17 +122,10 @@ namespace Lemoine.Cnc
         DateTime lastWriteTime = System.IO.File.GetLastWriteTime (this.FileName);
         TimeSpan age = DateTime.Now - lastWriteTime;
         if (age.TotalSeconds < 0) {
-          log.ErrorFormat ("Start: " +
-                           "bad date/time synchronization, " +
-                           "last write time {0} is after now",
-                           lastWriteTime);
+          log.Error ($"Start: bad date/time synchronization, last write time {lastWriteTime} is after now");
         }
         else if (age.TotalSeconds > this.Timeout) {
-          log.InfoFormat ("Start: " +
-                          "the file is too old, " +
-                          "it is {0} seconds old and the time out is {1} s, " +
-                          "discard it",
-                          age.TotalSeconds, this.Timeout);
+          log.Info ($"Start: the file is too old, it is {age.TotalSeconds} seconds old and the time out is {this.Timeout} s, discard it");
           // Note: do not update the fileError property here
           obsoleteFile = true;
           return;
@@ -149,27 +137,24 @@ namespace Lemoine.Cnc
           while (false == streamReader.EndOfStream) {
             string line = streamReader.ReadLine ();
             if (line.StartsWith (this.Comment)) {
-              log.DebugFormat ("Start: " +
-                               "{0} is a comment",
-                               line);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: {line} is a comment");
+              }
               continue;
             }
             string [] values = line.Split (this.separators.ToCharArray (),
                                            StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < values.Length-1; ++i) {
-              log.DebugFormat ("Start: " +
-                               "got {0}={1}",
-                               values [i], values [i+1]);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: got {values [i]}={values [i+1]}");
+              }
               data [values [i]] = values [i+1];
             }
           }
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Start: " +
-                         "following exception occurred: {0}, " +
-                         "=> set the error property to false",
-                         ex);
+        log.Error ($"Start: following exception occurred: {ex}, => set the error property to false");
         fileError = true;
         throw;
       }
@@ -183,15 +168,13 @@ namespace Lemoine.Cnc
     public string GetString (string param)
     {
       if (data.Contains (param)) {
-        log.DebugFormat ("GetString: " +
-                         "get {0} for key {1}",
-                         data [param], param);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetString: get {data [param]} for key {param}");
+        }
         return data [param] as string;
       }
       else {
-        log.ErrorFormat ("GetString: " +
-                         "could not get key {0}",
-                         param);
+        log.Error ($"GetString: could not get key {param}");
         keyNotFound = true;
         throw new Exception ("Unknown key");
       }
@@ -238,6 +221,5 @@ namespace Lemoine.Cnc
     {
       return bool.Parse (this.GetString (param));
     }    
-    #endregion
   }
 }

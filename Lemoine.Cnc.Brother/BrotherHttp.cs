@@ -35,7 +35,6 @@ namespace Lemoine.Cnc
 
     IDictionary<string, BrotherHttpAlarmData> m_httpAlarmData = null;
 
-    #region Getters / Setters
     /// <summary>
     /// Host name or IP
     /// </summary>
@@ -56,7 +55,6 @@ namespace Lemoine.Cnc
     /// By default, this is disable in .Net Core. Force it in .Net Core
     /// </summary>
     public bool ForceNetCore { get; set; } = false;
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -298,7 +296,7 @@ namespace Lemoine.Cnc
             };
             var alarmNumber = match.Groups[2].Value.Trim (' ');
             m_httpAlarmData[alarmNumber] = alarmData;
-            log.InfoFormat ("GetHttpAlarms: Found the alarm {0} with attributes {1}", alarmNumber, alarmData);
+            log.Info ($"GetHttpAlarms: Found the alarm {alarmNumber} with attributes {alarmData}");
           }
         }
         catch (Exception ex) {

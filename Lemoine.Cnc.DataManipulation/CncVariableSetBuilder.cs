@@ -14,10 +14,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class CncVariableSetBuilder : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
-    #endregion // Members
-
-    #region Getters / Setters    
     /// <summary>
     /// Result
     /// </summary>
@@ -25,7 +21,6 @@ namespace Lemoine.Cnc
     {
       get; set;
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -47,7 +42,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Add a cnc variable
     /// </summary>
@@ -57,6 +51,5 @@ namespace Lemoine.Cnc
     {
       this.CncVariableSet[param] = v;
     }
-    #endregion // Methods
   }
 }

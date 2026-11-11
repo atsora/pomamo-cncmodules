@@ -18,9 +18,7 @@ namespace Lemoine.Cnc
   /// </summary>
   public class SimulationRandom : BaseCncModule, ICncModule, IDisposable
   {
-    #region Members
     Random random = new Random ();
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -40,7 +38,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Get an automatic value given a range in a string parameter (low-high)
     /// You can give some default value in case the parameter is empty
@@ -161,9 +158,9 @@ namespace Lemoine.Cnc
           session.CreateCriteria<Stamp> ()
           .SetProjection (Projections.Count ("Id"))
           .UniqueResult<int> ();
-        log.DebugFormat ("GetStampId: " +
-                         "there are {0} stamps",
-                         count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetStampId: there are {count} stamps");
+        }
         if (count > 0) {
           int offset = random.Next (count);
           Stamp stamp =
@@ -171,21 +168,19 @@ namespace Lemoine.Cnc
             .SetFirstResult (offset)
             .SetMaxResults (1)
             .UniqueResult<Stamp> ();
-          log.DebugFormat ("GetStampId: " +
-                           "got {0} at offset {1}",
-                           stamp, offset);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetStampId: got {stamp} at offset {offset}");
+          }
           if (stamp != null) {
             return (int)stamp.Id;
           }
           else {
-            log.ErrorFormat ("GetStampId: " +
-                             "got a null operation");
+            log.Error ("GetStampId: got a null operation");
             return 0;
           }
         }
         else {
-          log.WarnFormat ("GetStampId: " +
-                          "no operation in database");
+          log.Warn ("GetStampId: no operation in database");
           return 0;
         }
       }
@@ -328,9 +323,9 @@ namespace Lemoine.Cnc
       char separator = param[0];
       foreach (string item in param.Split (new Char[] { separator },
                                            StringSplitOptions.RemoveEmptyEntries)) {
-        log.DebugFormat ("GetEvents: " +
-                         "push event {0}",
-                         item);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetEvents: push event {item}");
+        }
         queue.Enqueue (item);
       }
       return queue;
@@ -349,6 +344,5 @@ namespace Lemoine.Cnc
         Thread.Sleep (5000); // 5 s
       }
     }
-    #endregion
   }
 }

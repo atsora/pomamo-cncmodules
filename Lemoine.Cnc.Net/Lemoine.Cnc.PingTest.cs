@@ -17,16 +17,13 @@ namespace Lemoine.Cnc
     static readonly int TIMEOUT_DEFAULT = 500;
     static readonly string HOST_REGEX = "^[/\\\\:]*(?<host>[a-zA-Z\\d-\\.]+)[/\\\\:]*";
 
-    #region Members
     bool m_initialized = false;
     string m_host = null;
     bool m_pingOk = false;
     bool m_addressNotValid = false;
     bool m_error = false;
     Regex m_hostRegex;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Address
     /// 
@@ -90,7 +87,6 @@ namespace Lemoine.Cnc
         return m_error;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -114,7 +110,6 @@ namespace Lemoine.Cnc
     
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -205,6 +200,5 @@ namespace Lemoine.Cnc
       
       m_initialized = true;
     }
-    #endregion // Methods
   }
 }

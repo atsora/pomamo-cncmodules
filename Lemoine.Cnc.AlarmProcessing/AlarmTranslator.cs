@@ -17,13 +17,10 @@ namespace Lemoine.Cnc
   {
     readonly IAutoConverter m_autoConverter = new DefaultAutoConverter ();
 
-    #region Members
     bool m_initialized = false;
     IAlarmTranslator m_alarmTranslator = null;
     readonly IDictionary<string, string> m_parameters = new Dictionary<string, string> ();
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// True if an error occured during the initialization
     /// </summary>
@@ -59,12 +56,12 @@ namespace Lemoine.Cnc
         // Find the corresponding type and create an IAlarmTranslator
         Type type = Type.GetType ("Lemoine.Cnc." + value, false, true);
         if (type == null) {
-          log.ErrorFormat ("AlarmTranslator: couldn't find the type {0}", value);
+          log.Error ($"AlarmTranslator: couldn't find the type {value}");
         }
         else {
           m_alarmTranslator = Activator.CreateInstance (type) as IAlarmTranslator;
           if (m_alarmTranslator == null) {
-            log.ErrorFormat ("AlarmTranslator: couldn't create an instance of the type {0}", value);
+            log.Error ($"AlarmTranslator: couldn't create an instance of the type {value}");
           }
         }
 
@@ -96,10 +93,10 @@ namespace Lemoine.Cnc
           var split = keyValue.Split (new[] { '=' }, 2, StringSplitOptions.None);
           if (split.Length == 2 && !string.IsNullOrEmpty (split[0])) {
             m_parameters[split[0].ToLower ()] = split[1];
-            log.InfoFormat ("AlarmTranslator - found parameter '{0}' -> '{1}'", split[0].ToLower (), split[1]);
+            log.Info ($"AlarmTranslator - found parameter '{split[0].ToLower ()}' -> '{split[1]}'");
           }
           else {
-            log.ErrorFormat ("AlarmTranslator - invalid parameter {0}", keyValue);
+            log.Error ($"AlarmTranslator - invalid parameter {keyValue}");
           }
         }
       }
@@ -110,7 +107,6 @@ namespace Lemoine.Cnc
     /// For example, "MTConnect" can be changed into "MTConnect - Okuma"
     /// </summary>
     public string CncInfoReplacement { get; set; }
-    #endregion // Getters / Setters
 
     #region Constructor / Destructor
     /// <summary>

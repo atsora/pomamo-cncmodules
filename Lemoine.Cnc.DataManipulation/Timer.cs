@@ -18,13 +18,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Timer : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     object m_value;
     DateTime? m_changeDateTime = null;
     object m_newValue;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Trigger duration
     /// </summary>
@@ -118,7 +115,6 @@ namespace Lemoine.Cnc
           && (this.ACC < this.TriggerDuration);
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -139,7 +135,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -210,6 +205,5 @@ namespace Lemoine.Cnc
         throw new Exception ();
       }
     }
-    #endregion // Methods
   }
 }

@@ -18,13 +18,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public class AlarmTranslator_Default : IAlarmTranslator
   {
-    #region Members
     readonly FileDictionary m_fileDictionary = new FileDictionary ();
-    #endregion // Members
 
     static readonly ILog log = LogManager.GetLogger (typeof (AlarmTranslator_Default).FullName);
 
-    #region Methods
     /// <summary>
     /// Initialize the alarm translator
     /// </summary>
@@ -41,21 +38,19 @@ namespace Lemoine.Cnc
       if (parameters.ContainsKey ("embedded")) {
         bool result = bool.TryParse (parameters["embedded"], out embedded);
         if (!result) {
-          log.ErrorFormat ("AlarmTranslator: couldn't parse {0} as bool", parameters["embedded"]);
+          log.Error ($"AlarmTranslator: couldn't parse {parameters["embedded"]} as bool");
         }
       }
 
       try {
         m_fileDictionary.ParseFile (parameters["filepath"], embedded);
         if (m_fileDictionary.Error) {
-          log.ErrorFormat ("AlarmTranslator: couldn't initialize the dictionary with the path {0}",
-                          parameters["filepath"]);
+          log.Error ($"AlarmTranslator: couldn't initialize the dictionary with the path {parameters["filepath"]}");
           return false;
         }
       }
       catch (Exception e) {
-        log.ErrorFormat ("AlarmTranslator: an error occured during the initialization of a dictionary with the path {0}: {1}",
-                        parameters["filepath"], e);
+        log.Error ($"AlarmTranslator: an error occured during the initialization of a dictionary with the path {parameters["filepath"]}: {e}");
         return false;
       }
 
@@ -74,7 +69,7 @@ namespace Lemoine.Cnc
         m_fileDictionary.ParseContent (content);
       }
       catch (Exception e) {
-        log.ErrorFormat ("AlarmTranslator: an error occured during the initialization of a dictionary: {0}", e);
+        log.Error ($"AlarmTranslator: an error occured during the initialization of a dictionary: {e}");
         return false;
       }
 
@@ -125,6 +120,5 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Methods
   }
 }

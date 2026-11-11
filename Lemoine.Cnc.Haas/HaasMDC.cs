@@ -25,7 +25,6 @@ namespace Lemoine.Cnc
     string m_previousMotionTime = null;
     bool m_error = false;
 
-    #region Getters / Setters
     /// <summary>
     /// CNC address, host name or IP address
     /// </summary>
@@ -57,7 +56,6 @@ namespace Lemoine.Cnc
     /// Reset the TCP Client each iteration
     /// </summary>
     public bool ResetTcpClient { get; set; } = false;
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>

@@ -21,7 +21,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Lambda : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     readonly Stack m_stack = new Stack ();
     bool m_error = false;
     readonly ScriptOptions m_scriptOptions;
@@ -38,9 +37,7 @@ namespace Lemoine.Cnc
     readonly Regex m_funcRegex =
       new Regex (@"^\s*new Func<((?'types'.+),)?\s*object>\s*\((?'arguments'.*)\)\s*$",
         RegexOptions.Compiled);
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// An error occurred
     /// </summary>
@@ -48,7 +45,6 @@ namespace Lemoine.Cnc
     {
       get { return m_error; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -81,7 +77,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -105,9 +100,9 @@ namespace Lemoine.Cnc
     /// <param name="data">Data to push in the stack</param>
     public void Push (object data)
     {
-      log.DebugFormat ("Push: " +
-                       "push {0} ({1}) in the stack",
-                       data, data.GetType ());
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Push: push {data} ({data.GetType ()}) in the stack");
+      }
       m_stack.Push (data);
     }
 
@@ -393,10 +388,9 @@ namespace Lemoine.Cnc
       // which is probably sufficient for the moment
       var match = m_genericStructureRegex.Match (s);
       if (!match.Success) {
-        log.DebugFormat ("RemoveGenericStructures: " +
-                         "{0} did not match regex {1} " +
-                         "=> return the original string",
-                         s, m_genericStructureRegex);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"RemoveGenericStructures: {s} did not match regex {m_genericStructureRegex} => return the original string");
+        }
         return s;
       }
       else {
@@ -413,7 +407,6 @@ namespace Lemoine.Cnc
         return result;
       }
     }
-    #endregion // Methods
   }
 }
 

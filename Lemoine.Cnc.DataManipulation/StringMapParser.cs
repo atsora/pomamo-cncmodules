@@ -14,14 +14,11 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class StringMapParser : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     string m_itemSeparators = " ";
     string m_keyValueSeparators = ":=";
     readonly IDictionary<string, string> m_dictionary = new Dictionary<string, string> ();
     bool m_error = false;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Item separators
     /// 
@@ -63,7 +60,6 @@ namespace Lemoine.Cnc
     {
       get { return m_error; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -84,7 +80,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Set the string map
     /// </summary>
@@ -105,18 +100,13 @@ namespace Lemoine.Cnc
           if (2 == keyValueArray.Length) {
             m_dictionary[keyValueArray[0]] = keyValueArray[1];
           } else {
-            log.ErrorFormat ("SetStringMap: " +
-            "no key/value pair detected in {0} " +
-            "=> skip it",
-              keyValue);
+            log.Error ($"SetStringMap: no key/value pair detected in {keyValue} => skip it");
           }
         }
 
-        log.InfoFormat ("SetStringMap: {0} key/value pair(s) detected", m_dictionary.Count);
+        log.Info ($"SetStringMap: {m_dictionary.Count} key/value pair(s) detected");
       } catch (Exception ex) {
-        log.ErrorFormat ("SetStringMap: " +
-        "error {0}",
-          ex);
+        log.Error ($"SetStringMap: error {ex}");
         m_error = true;
         throw;
       }
@@ -181,7 +171,7 @@ namespace Lemoine.Cnc
       try {
         return filtered.ToDictionary (i => (string)(i.Key), i => (T)(convert (i.Value)));
       } catch (Exception ex) {
-        log.ErrorFormat ("GetCncVariableSetConvert: conversion error {0}", ex);
+        log.Error ($"GetCncVariableSetConvert: conversion error {ex}");
         throw;
       }
     }
@@ -227,8 +217,7 @@ namespace Lemoine.Cnc
           try {
             ret[int.Parse (element.Key)] = GetDouble (element.Key);
           } catch (Exception e) {
-            log.ErrorFormat ("DataManipulation.StringMapParser.GetVariables - cannot read variable {0}-{1}: {2}",
-              element.Key, element.Value, e);
+            log.Error ($"DataManipulation.StringMapParser.GetVariables - cannot read variable {element.Key}-{element.Value}: {e}");
           }
         }
       } else {
@@ -247,7 +236,7 @@ namespace Lemoine.Cnc
           }
           param = accidents[0];
         } catch (Exception e) {
-          log.ErrorFormat ("StringMapParser::GetVariables - error while loading special rules: {0}", e);
+          log.Error ($"StringMapParser::GetVariables - error while loading special rules: {e}");
         }
 
         // Process the range
@@ -255,7 +244,7 @@ namespace Lemoine.Cnc
 
         if (splitParam.Length != 3) {
           string txt = string.Format ("GetVariables: parameter {0} is not in the format X-Y", param);
-          log.ErrorFormat (txt);
+          log.Error (txt);
           throw new ArgumentException (txt);
         }
 
@@ -264,7 +253,7 @@ namespace Lemoine.Cnc
           valInf = int.Parse (splitParam[0]);
         } catch (Exception) {
           string txt = string.Format ("GetVariables: couldn't parse X as an int in parameter {0}", param);
-          log.ErrorFormat (txt);
+          log.Error (txt);
           throw new ArgumentException (txt);
         }
 
@@ -272,7 +261,7 @@ namespace Lemoine.Cnc
           valSup = int.Parse (splitParam[1]);
         } catch (Exception) {
           string txt = string.Format ("GetVariables: couldn't parse Y as an int in parameter {0}", param);
-          log.ErrorFormat (txt);
+          log.Error (txt);
           throw new ArgumentException (txt);
         }
 
@@ -280,7 +269,7 @@ namespace Lemoine.Cnc
           gap = int.Parse (splitParam[2]);
         } catch (Exception) {
           string txt = string.Format ("GetVariables: couldn't parse Z as an int in parameter {0}", param);
-          log.ErrorFormat (txt);
+          log.Error (txt);
           throw new ArgumentException (txt);
         }
 
@@ -290,16 +279,14 @@ namespace Lemoine.Cnc
           try {
             ret[key] = GetDouble (key.ToString ());
           } catch (Exception e) {
-            log.ErrorFormat ("DataManipulation.StringMapParser.GetVariables - cannot read variable {0}: {1}", key, e);
+            log.Error ($"DataManipulation.StringMapParser.GetVariables - cannot read variable {key}: {e}");
           }
         }
       }
 
-      log.InfoFormat ("StringMapParser:GetVariables - extracted {0} values with argument {1}",
-        ret.Count, param);
+      log.Info ($"StringMapParser:GetVariables - extracted {ret.Count} values with argument {param}");
 
       return ret;
     }
-    #endregion // Methods
   }
 }

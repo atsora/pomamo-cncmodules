@@ -69,7 +69,6 @@ namespace Lemoine.Cnc
     /// </summary>
     static readonly double DEFAULT_AXIS_ROTATION_TOUR = 360;
     
-    #region Members
     string m_coordinates = DEFAULT_COORDINATES;
     bool m_inches = false;
     int m_maximumTime = DEFAULT_MAXIMUM_TIME_SECONDS; // Maximum time in s between two position to compute a feedrate
@@ -85,9 +84,7 @@ namespace Lemoine.Cnc
     bool m_feedrateFollowingNewPosition = false;
     List<Position> m_positions = new List<Position> ();
     List<double> m_feedrates = new List<double> ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Coordinates to consider. One of the following:
     /// <item>xyz / x,y,z (default, when absolute coordinates are used)</item>
@@ -210,25 +207,19 @@ namespace Lemoine.Cnc
             feedrate = ComputeFeedrate (m_positions [0], m_positions [1]);
           }
           catch (ExceededComputationTime) {
-            log.InfoFormat ("Position.set: " +
-                            "computation duration time reached the maximum time");
+            log.Info ("Position.set: computation duration time reached the maximum time");
             m_feedrates.Clear ();
             m_positions.RemoveRange (1, m_positions.Count-1);
             return;
           }
           Debug.Assert (0.0 <= feedrate);
           if (feedrate < 0.0) {
-            log.ErrorFormat ("Position.set: " +
-                             "computed feedrate {0} is negative " +
-                             "=> turn it to a positive value",
-                             feedrate);
+            log.Error ($"Position.set: computed feedrate {feedrate} is negative => turn it to a positive value");
             feedrate = Math.Abs (feedrate);
           }
-          log.DebugFormat ("Position.set: " +
-                           "new position, new feedrate {0} " +
-                           "from positions {1} and {2}",
-                           feedrate,
-                           m_positions [0], m_positions [1]);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Position.set: new position, new feedrate {feedrate} from positions {m_positions [0]} and {m_positions [1]}");
+          }
           m_feedrates.Insert (0, feedrate);
           m_feedrateFollowingNewPosition = true;
         }
@@ -246,15 +237,11 @@ namespace Lemoine.Cnc
       get
       {
         if (false == m_feedrateFollowingNewPosition) {
-          log.ErrorFormat ("Feedrate.get: " +
-                           "no new position " +
-                           "=> do not compute feed");
+          log.Error ("Feedrate.get: no new position => do not compute feed");
           throw new Exception ("No new position");
         }
         if (m_positions.Count <= 1) {
-          log.ErrorFormat ("Feedrate.get: " +
-                           "no enough positions ({0}) have been given",
-                           m_positions.Count);
+          log.Error ($"Feedrate.get: no enough positions ({m_positions.Count}) have been given");
           throw new Exception ("Not enough positions to get a feedrate");
         }
         
@@ -289,25 +276,17 @@ namespace Lemoine.Cnc
         if ( (Math.Abs (M.X - m.X) < jitterThreshold)
             && (Math.Abs (M.Y - m.Y) < jitterThreshold)
             && (Math.Abs (M.Z - m.Z) < jitterThreshold)) {
-          log.InfoFormat ("Feedrate.get: " +
-                          "jitter detected => return 0.0 ! " +
-                          "interval is {0} {1} " +
-                          "and threshold is {2}",
-                          m, M,
-                          jitterThreshold);
+          log.Info ($"Feedrate.get: jitter detected => return 0.0 ! interval is {m} {M} and threshold is {jitterThreshold}");
           return 0.0;
         }
         
         // 2. Feedrate computation
         double feedrate = m_feedrates [0];
-        log.DebugFormat ("Feedrate.get: " +
-                         "first computed feedrate is {0} " +
-                         "from positions {1} and {2}",
-                         feedrate,
-                         m_positions [0], m_positions [1]);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Feedrate.get: first computed feedrate is {feedrate} from positions {m_positions [0]} and {m_positions [1]}");
+        }
         if (double.IsInfinity (feedrate)) {
-          log.ErrorFormat ("Feedrate.get: " +
-                           "duration was 0");
+          log.Error ("Feedrate.get: duration was 0");
           throw new Exception ("Duration is 0, impossible to get the feedrate");
         }
         double totalWeight = 1.0;
@@ -318,53 +297,41 @@ namespace Lemoine.Cnc
           double f = m_feedrates [i];
           Debug.Assert (0.0 <= f);
           if (double.IsInfinity (f)) {
-            log.InfoFormat ("Feedrate.get: " +
-                            "infinitive duration, skip it");
+            log.Info ("Feedrate.get: infinitive duration, skip it");
           }
           else if (f < 0) {
-            log.InfoFormat ("Feedrate.get: " +
-                            "got a negative feedrate because it has been discarded, " +
-                            "skip it");
+            log.Info ("Feedrate.get: got a negative feedrate because it has been discarded, skip it");
           }
           else {
-            log.DebugFormat ("Feedrate.get: " +
-                             "{0} computed feedrate is {1} " +
-                             "from positions {2} and {3}",
-                             i, f,
-                             m_positions [0], m_positions [1]);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Feedrate.get: {i} computed feedrate is {f} from positions {m_positions [0]} and {m_positions [1]}");
+            }
             newWeight /= m_computationAttenuationFactor;
             double futureTotalWeight = totalWeight + newWeight;
             feedrate = (feedrate/futureTotalWeight*totalWeight) + (f/futureTotalWeight*newWeight);
             totalWeight = futureTotalWeight;
             Debug.Assert (0.0 <= feedrate);
             if (feedrate < 0.0) {
-              log.ErrorFormat ("Feedrate.get: " +
-                               "feedrate {0} is negative => adjust it",
-                               feedrate);
+              log.Error ($"Feedrate.get: feedrate {feedrate} is negative => adjust it");
               feedrate = Math.Abs (feedrate);
             }
           }
         }
         Debug.Assert (0.0 <= feedrate);
         if (feedrate < 0.0) {
-          log.ErrorFormat ("Feedrate.get: " +
-                           "feedrate {0} is negative => adjust it",
-                           feedrate);
+          log.Error ($"Feedrate.get: feedrate {feedrate} is negative => adjust it");
           feedrate = Math.Abs (feedrate);
         }
         double minFeedrate = m_inches
           ? Lemoine.Conversion.Converter.ConvertToInches (m_minFeedrateFromPosition)
           : m_minFeedrateFromPosition;
         if (feedrate <= minFeedrate) {
-          log.InfoFormat ("Feedrate.get: " +
-                          "feedrate {0} is less than minimum feedrate {1}, " +
-                          "discard it",
-                          feedrate, minFeedrate);
+          log.Info ($"Feedrate.get: feedrate {feedrate} is less than minimum feedrate {minFeedrate}, discard it");
           throw new Exception ("Computed feedrate too low");
         }
-        log.DebugFormat ("Feedrate.get: " +
-                         "final average feedrate is {0}",
-                         feedrate);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Feedrate.get: final average feedrate is {feedrate}");
+        }
         return feedrate;
       }
     }
@@ -382,15 +349,11 @@ namespace Lemoine.Cnc
       {
         // 1. Check there are at least two positions
         if (false == m_feedrateFollowingNewPosition) {
-          log.ErrorFormat ("IdleAxis.get: " +
-                           "no new position " +
-                           "=> do not compute anything");
+          log.Error ("IdleAxis.get: no new position => do not compute anything");
           throw new Exception ("No new position");
         }
         if (m_positions.Count <= 1) {
-          log.ErrorFormat ("IdleAxis.get: " +
-                           "no enough positions ({0}) have been given",
-                           m_positions.Count);
+          log.Error ($"IdleAxis.get: no enough positions ({m_positions.Count}) have been given");
           throw new Exception ("Not enough positions to get an axis movement");
         }
         Position p0 = m_positions [0];
@@ -405,15 +368,11 @@ namespace Lemoine.Cnc
           duration = p1.Time - p0.Time;
         }
         if (duration.TotalSeconds > MaximumTime) {
-          log.ErrorFormat ("IdleAxis.get: " +
-                           "duration {0} exceeds MaximumTime {1} " +
-                           "=> raise an exception",
-                           duration, MaximumTime);
+          log.Error ($"IdleAxis.get: duration {duration} exceeds MaximumTime {MaximumTime} => raise an exception");
           throw new Exception ("Maximum time was reached in GetAxisMovement");
         }
         if (duration.TotalMinutes <= 0.0) {
-          log.ErrorFormat ("IdleAxis.get: " +
-                           "duration is 0");
+          log.Error ("IdleAxis.get: duration is 0");
           throw new Exception ("No time difference in GetAxisMovement");
         }
         
@@ -427,9 +386,9 @@ namespace Lemoine.Cnc
             || (threshold < Math.Abs (p0.U - p1.U))
             || (threshold < Math.Abs (p0.V - p1.V))
             || (threshold < (Math.Abs (p0.W - p1.W)))) {
-          log.DebugFormat ("IdleAxis.get: " +
-                           "an axis linear movement was detected between {0} and {1}",
-                           p1, p0);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"IdleAxis.get: an axis linear movement was detected between {p1} and {p0}");
+          }
           throw new Exception ("Axis linear movement detected");
         }
         if ( ( (Math.Abs (p0.A - p1.A) > AxisRotationThreshold)
@@ -438,19 +397,18 @@ namespace Lemoine.Cnc
                 && (Math.Abs(p0.B - p1.B) < (AxisRotationTour - AxisRotationThreshold)))
             || ( (Math.Abs (p0.C - p1.C) > AxisRotationThreshold)
                 && (Math.Abs(p0.C - p1.C) < (AxisRotationTour - AxisRotationThreshold)))) {
-          log.DebugFormat ("IdleAxis.get: " +
-                           "an axis rotation was detected between {0} and {1}",
-                           p1, p0);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"IdleAxis.get: an axis rotation was detected between {p1} and {p0}");
+          }
           throw new Exception ("Axis rotation detected");
         }
 
-        log.DebugFormat ("IdleAxis.get: " +
-                         "no axis movement was detected from {0} to {1}",
-                         p1, p0);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"IdleAxis.get: no axis movement was detected from {p1} to {p0}");
+        }
         return true;
       }
     }
-    #endregion Getters / Setters
 
     /// <summary>
     /// Were there a big enough axis movement
@@ -462,15 +420,11 @@ namespace Lemoine.Cnc
     {
       // 1. Check there are at least two positions
       if (false == m_feedrateFollowingNewPosition) {
-        log.ErrorFormat ("GetAxisMovement: " +
-                         "no new position " +
-                         "=> do not compute anything");
+        log.Error ("GetAxisMovement: no new position => do not compute anything");
         throw new Exception ("No new position");
       }
       if (m_positions.Count <= 1) {
-        log.ErrorFormat ("GetAxisMovement: " +
-                         "no enough positions ({0}) have been given",
-                         m_positions.Count);
+        log.Error ($"GetAxisMovement: no enough positions ({m_positions.Count}) have been given");
         throw new Exception ("Not enough positions to get an axis movement");
       }
       Position p0 = m_positions [0];
@@ -485,15 +439,11 @@ namespace Lemoine.Cnc
         duration = p1.Time - p0.Time;
       }
       if (duration.TotalSeconds > MaximumTime) {
-        log.ErrorFormat ("GetAxisMovement: " +
-                         "duration {0} exceeds MaximumTime {1} " +
-                         "=> raise an exception",
-                         duration, MaximumTime);
+        log.Error ($"GetAxisMovement: duration {duration} exceeds MaximumTime {MaximumTime} => raise an exception");
         throw new Exception ("Maximum time was reached in GetAxisMovement");
       }
       if (duration.TotalMinutes <= 0.0) {
-        log.ErrorFormat ("GetAxisMovement: " +
-                         "duration is 0");
+        log.Error ("GetAxisMovement: duration is 0");
         throw new Exception ("No time difference in GetAxisMovement");
       }
       
@@ -507,15 +457,15 @@ namespace Lemoine.Cnc
           && (Math.Abs (p0.U - p1.U) <= threshold)
           && (Math.Abs (p0.V - p1.V) <= threshold)
           && (Math.Abs (p0.W - p1.W) <= threshold)) {
-        log.DebugFormat ("GetAxisMovement: " +
-                         "the axis movement between {0} and {1} was too weak",
-                         p1, p0);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetAxisMovement: the axis movement between {p1} and {p0} was too weak");
+        }
         throw new Exception ("Too weak axis movement");
       }
 
-      log.DebugFormat ("GetAxisMovement: " +
-                       "an axis motion was detected from {0} to {1}",
-                       p1, p0);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetAxisMovement: an axis motion was detected from {p1} to {p0}");
+      }
       return true;
     }
     
@@ -529,15 +479,11 @@ namespace Lemoine.Cnc
     {
       // 1. Check there are at least two positions
       if (false == m_feedrateFollowingNewPosition) {
-        log.ErrorFormat ("GetRotationAxisMovement: " +
-                         "no new position " +
-                         "=> do not compute anything");
+        log.Error ("GetRotationAxisMovement: no new position => do not compute anything");
         throw new Exception ("No new position");
       }
       if (m_positions.Count <= 1) {
-        log.ErrorFormat ("GetRotationAxisMovement: " +
-                         "no enough positions ({0}) have been given",
-                         m_positions.Count);
+        log.Error ($"GetRotationAxisMovement: no enough positions ({m_positions.Count}) have been given");
         throw new Exception ("Not enough positions to get a rotation axis movement");
       }
       Position p0 = m_positions [0];
@@ -552,15 +498,11 @@ namespace Lemoine.Cnc
         duration = p1.Time - p0.Time;
       }
       if (duration.TotalSeconds > MaximumTime) {
-        log.ErrorFormat ("GetRotationAxisMovement: " +
-                         "duration {0} exceeds MaximumTime {1} " +
-                         "=> raise an exception",
-                         duration, MaximumTime);
+        log.Error ($"GetRotationAxisMovement: duration {duration} exceeds MaximumTime {MaximumTime} => raise an exception");
         throw new Exception ("Maximum time was reached in GetRotationAxisMovement");
       }
       if (duration.TotalMinutes <= 0.0) {
-        log.ErrorFormat ("GetRotationAxisMovement: " +
-                         "duration is 0");
+        log.Error ("GetRotationAxisMovement: duration is 0");
         throw new Exception ("No time difference in GetRotationAxisMovement");
       }
       
@@ -571,15 +513,15 @@ namespace Lemoine.Cnc
               || (Math.Abs(p0.B - p1.B) >= (AxisRotationTour - AxisRotationThreshold)))
           && ( (Math.Abs (p0.C - p1.C) <= AxisRotationThreshold)
               || (Math.Abs(p0.C - p1.C) >= (AxisRotationTour - AxisRotationThreshold)))) {
-        log.DebugFormat ("GetRotationAxisMovement: " +
-                         "the axis rotation between {0} and {1} was too weak",
-                         p1, p0);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetRotationAxisMovement: the axis rotation between {p1} and {p0} was too weak");
+        }
         throw new Exception ("Too weak rotation axis movement");
       }
 
-      log.DebugFormat ("GetRotationAxisMovement: " +
-                       "an axis rotation was detected from {0} to {1}",
-                       p1, p0);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetRotationAxisMovement: an axis rotation was detected from {p1} to {p0}");
+      }
       return true;
     }
     
@@ -602,7 +544,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method to reset the fact there is no new position for the moment
     /// </summary>
@@ -630,23 +571,17 @@ namespace Lemoine.Cnc
         duration = p2.Time - p1.Time;
       }
       if (duration.TotalSeconds > MaximumTime) {
-        log.WarnFormat ("ComputeFeedrate: " +
-                        "duration {0} exceeds MaximumTime {1} " +
-                        "=> return -1",
-                        duration, MaximumTime);
+        log.Warn ($"ComputeFeedrate: duration {duration} exceeds MaximumTime {MaximumTime} => return -1");
         throw new ExceededComputationTime ();
       }
       if (duration.TotalMinutes <= 0.0) {
-        log.ErrorFormat ("ComputeFeedrate: " +
-                         "duration is 0, return infinity");
+        log.Error ("ComputeFeedrate: duration is 0, return infinity");
         return double.PositiveInfinity;
       }
       double feedrate = distance / duration.TotalMinutes;
-      log.DebugFormat ("ComputeFeedrate: " +
-                       "got feedrate {0} " +
-                       "from distance {1} and duration {2}",
-                       feedrate,
-                       distance, duration);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"ComputeFeedrate: got feedrate {feedrate} from distance {distance} and duration {duration}");
+      }
       return feedrate;
     }
     
@@ -715,21 +650,16 @@ namespace Lemoine.Cnc
         z2 = p2.Z + p2.U + p2.W;
       }
       else if (this.Coordinates.Equals ("xyzabcuvw", StringComparison.InvariantCultureIgnoreCase)) {
-        log.ErrorFormat ("ComputeFeedrate: " +
-                         "coordinates {0} is not implemented",
-                         this.Coordinates);
+        log.Error ($"ComputeFeedrate: coordinates {this.Coordinates} is not implemented");
         throw new NotImplementedException ("Coordinates xyzabcuvw");
       }
       else {
-        log.ErrorFormat ("ComputeFeedrate: " +
-                         "coordinates {0} is not implemented",
-                         this.Coordinates);
+        log.Error ($"ComputeFeedrate: coordinates {this.Coordinates} is not implemented");
         throw new NotImplementedException ("Coordinates");
       }
       return Math.Sqrt (Math.Pow (x2 - x1, 2) +
                         Math.Pow (y2 - y1, 2) +
                         Math.Pow (z2 - z1, 2));
     }
-    #endregion
   }
 }

@@ -16,7 +16,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public partial class GDBCurrent
   {
-    #region Getters / Setters
     /// <summary>
     /// Update the current cnc alarm list
     /// </summary>
@@ -75,12 +74,11 @@ namespace Lemoine.Cnc
           throw;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("CurrentCncAlarms.set: exception {0}", ex);
+          log.Error ($"CurrentCncAlarms.set: exception {ex}");
           CloseSession ();
           throw;
         }
       }
     }
-    #endregion // Getters / Setters
   }
 }

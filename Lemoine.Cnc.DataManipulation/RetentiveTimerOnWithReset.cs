@@ -18,7 +18,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class RetentiveTimerOnWithReset : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_enableIn = true;
     bool m_timerEnable = false;
     DateTime? m_timerEnableDateTime = null;
@@ -28,9 +27,7 @@ namespace Lemoine.Cnc
 
     bool m_enableInSet = false;
     bool m_timerEnableSet = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Set if the EnableIn property is required at each execution or it can be ommitted
     /// (and its default value true used)
@@ -197,7 +194,6 @@ namespace Lemoine.Cnc
         return m_enableIn && m_timerEnable && m_timerEnableDateTime.HasValue;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -218,7 +214,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -258,6 +253,5 @@ namespace Lemoine.Cnc
         m_pauseDateTime = now;
       }
     }
-    #endregion // Methods
   }
 }

@@ -14,11 +14,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Command: Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     ProcessStartInfo startInfo = new ProcessStartInfo ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Environment variables to set
     /// 
@@ -33,15 +30,13 @@ namespace Lemoine.Cnc
       set
       {
         if (value.Length == 0) {
-          log.DebugFormat ("EnvironmentVariables.set: " +
-                           "empty parameter, do nothing");
+          if (log.IsDebugEnabled) {
+            log.Debug ("EnvironmentVariables.set: empty parameter, do nothing");
+          }
           return;
         }
         else if (value.Length <= 4) {
-          log.WarnFormat ("EnvironmentVariables.set: " +
-                          "invalid parameter {0} " +
-                          "=> do nothing",
-                          value);
+          log.Warn ($"EnvironmentVariables.set: invalid parameter {value} => do nothing");
           return;
         }
         else {
@@ -51,21 +46,17 @@ namespace Lemoine.Cnc
             string[] keyvalue = variable.Split (new char [] {'='}, 2,
                                                 StringSplitOptions.None);
             if (keyvalue.Length != 2) {
-              log.WarnFormat ("EnvironmentVariables.set: " +
-                              "invalid key=value {0}",
-                              variable);
+              log.Warn ($"EnvironmentVariables.set: invalid key=value {variable}");
             }
             else {
-              log.DebugFormat ("EnvironmentVariables.set: " +
-                               "set {1} to {0}",
-                               keyvalue [0], keyvalue [1]);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"EnvironmentVariables.set: set {keyvalue [1]} to {keyvalue [0]}");
+              }
               try {
                 Environment.SetEnvironmentVariable (keyvalue [0], keyvalue [1]);
               }
               catch (Exception ex) {
-                log.ErrorFormat ("EnvironmentVariables.set: " +
-                                 "SetEnvironmentVariable failed with {0}",
-                                 ex);
+                log.Error ($"EnvironmentVariables.set: SetEnvironmentVariable failed with {ex}");
               }
             }
           }
@@ -88,7 +79,6 @@ namespace Lemoine.Cnc
       get { return startInfo.WorkingDirectory; }
       set { startInfo.WorkingDirectory = value; }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -113,7 +103,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Get a string from a command line
     /// </summary>
@@ -123,18 +112,17 @@ namespace Lemoine.Cnc
     {
       string[] programArguments = param.Split (new char [] {' '}, 2);
       if (programArguments.Length < 1) {
-        log.ErrorFormat ("GetString: " +
-                         "param {0} is not valid");
+        log.Error ($"GetString: param {param} is not valid");
         throw new ArgumentException ("Invalid param");
       }
-      log.DebugFormat ("GetString: " +
-                       "set startInfo.FileName to {0}",
-                       programArguments [0]);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetString: set startInfo.FileName to {programArguments [0]}");
+      }
       startInfo.FileName = programArguments [0];
       if (programArguments.Length > 1) {
-        log.DebugFormat ("GetString: " +
-                         "set arguments {0}",
-                         programArguments [1]);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetString: set arguments {programArguments [1]}");
+        }
         startInfo.Arguments = programArguments [1];
       }
       else {
@@ -152,17 +140,14 @@ namespace Lemoine.Cnc
         }
         process.WaitForExit ();
         if (0 != process.ExitCode) {
-          log.ErrorFormat ("GetString: " +
-                           "{0} {1} failed with error {2}",
-                           startInfo.FileName, startInfo.Arguments,
-                           standardError);
+          log.Error ($"GetString: {startInfo.FileName} {startInfo.Arguments} failed with error {standardError}");
           throw new Exception ("Process failed");
         }
       }
       
-      log.DebugFormat ("GetString: " +
-                       "{0} returned {1}",
-                       param, standardOutput);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetString: {param} returned {standardOutput}");
+      }
       return standardOutput;
     }
     
@@ -197,6 +182,5 @@ namespace Lemoine.Cnc
       return double.Parse (this.GetString (param),
                            usCultureInfo);
     }
-    #endregion
   }
 }

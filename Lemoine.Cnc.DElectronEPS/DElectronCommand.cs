@@ -20,13 +20,11 @@ namespace Lemoine.Cnc
     static readonly string HAND_SHAKE_MAX_ERRORS_KEY = "Cnc.DElectronEPS.HandShakeMaxErrors"; // Before reconnection
     static readonly int HAND_SHAKE_MAX_ERRORS_DEFAULT = 3;
 
-    #region Members
     readonly IPEndPoint m_ipEndPoint;
     readonly ILog m_log;
     Socket m_socket = null;
     bool m_handShakeOk = false;
     int m_handShakeErrors = 0;
-    #endregion // Members
 
     /// <summary>
     /// Default of the constructor
@@ -40,7 +38,6 @@ namespace Lemoine.Cnc
       m_ipEndPoint = new IPEndPoint (IPAddress.Parse (ipAddress), port);
     }
 
-    #region Methods
     /// <summary>
     /// Return true if the connexion is successful
     /// </summary>
@@ -257,6 +254,5 @@ namespace Lemoine.Cnc
       m_log.Error ($"DElectronCommand.ProcessError: {error} => {errorString}");
       throw new Exception ($"DElectronEPS: {error} - {errorString}");
     }
-    #endregion // Methods
   }
 }

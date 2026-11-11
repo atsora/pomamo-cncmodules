@@ -16,20 +16,15 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class PersistentString : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_data = false;
     readonly Stack m_stack = new Stack ();
     IDictionary<string, string> m_persistentVariables = new Dictionary<string, string> ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Persistent stored value
     /// </summary>
     public bool Output => m_data;
 
-
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -50,7 +45,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -153,6 +147,5 @@ namespace Lemoine.Cnc
         return "";
       }
     }
-    #endregion // Methods
   }
 }

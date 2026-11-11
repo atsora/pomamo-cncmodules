@@ -17,23 +17,18 @@ namespace Lemoine.Cnc
   /// </summary>
   public class FileDictionary
   {
-    #region Members
     readonly IDictionary<string, string> m_messages = new Dictionary<string, string> ();
     readonly IDictionary<string, IDictionary<string, string>> m_attributes =
       new Dictionary<string, IDictionary<string, string>> ();
     readonly IDictionary<string, string> m_types = new Dictionary<string, string> ();
-    #endregion // Members
 
     static readonly ILog log = LogManager.GetLogger (typeof (FileDictionary).FullName);
 
-    #region Getters / Setters
     /// <summary>
     /// True if an error occured during the reading of the file
     /// </summary>
     public bool Error { get; private set; }
-    #endregion // Getters / Setters
 
-    #region Methods
     /// <summary>
     /// Parse a file
     /// </summary>
@@ -76,14 +71,13 @@ namespace Lemoine.Cnc
 
         // Tests
         if (elements.Length < 2) {
-          log.WarnFormat ("AlarmProcessing.FileDictionary: bad entry {0}", line);
+          log.Warn ($"AlarmProcessing.FileDictionary: bad entry {line}");
           continue;
         }
         string alarmCode = ProcessCode (elements[0]);
         string alarmMessage = elements[1];
         if (m_messages.ContainsKey (alarmCode)) {
-          log.InfoFormat ("AlarmProcessing.FileDictionary: key '{0}' will change from {1} to {2}",
-                         alarmCode, m_messages[alarmCode], elements[1]);
+          log.Info ($"AlarmProcessing.FileDictionary: key '{alarmCode}' will change from {m_messages[alarmCode]} to {elements[1]}");
         }
 
         // Add the definition
@@ -109,13 +103,14 @@ namespace Lemoine.Cnc
             }
           }
           else {
-            log.WarnFormat ("AlarmProcessing.FileDictionary: cannot process attribute {0}", elements[i]);
+            log.Warn ($"AlarmProcessing.FileDictionary: cannot process attribute {elements[i]}");
           }
         }
       }
 
-      log.DebugFormat ("AlarmProcessing.FileDictionary: successfully parsed {0} definitions",
-                      m_messages.Count);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"AlarmProcessing.FileDictionary: successfully parsed {m_messages.Count} definitions");
+      }
     }
 
     /// <summary>
@@ -172,6 +167,5 @@ namespace Lemoine.Cnc
       // Remove the leading '0', ' '
       return code.ToLower ().TrimStart (new[] { '0', ' ' });
     }
-    #endregion // Methods
   }
 }

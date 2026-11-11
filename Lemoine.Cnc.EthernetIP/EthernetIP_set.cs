@@ -94,7 +94,7 @@ namespace Lemoine.Cnc
     void SetValue<T> (string param, int elementSize, object v)
     {
       if (m_acquisitionError) {
-        log.InfoFormat ("SetValue: previous acquisition error, skip {0}", param);
+        log.Info ($"SetValue: previous acquisition error, skip {param}");
         throw new Exception ("EthernetIP - don't write this turn");
       }
 

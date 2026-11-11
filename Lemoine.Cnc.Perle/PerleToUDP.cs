@@ -209,7 +209,6 @@ namespace Lemoine.Cnc
   {
     static readonly TimeSpan DEFAULT_TIME_OUT = TimeSpan.FromSeconds (60);
 
-    #region Members
     int m_portNumber;
     TimeSpan m_timeOut = DEFAULT_TIME_OUT;
     bool m_error = false;
@@ -220,9 +219,7 @@ namespace Lemoine.Cnc
     Object m_dataLock = new Object ();
     byte[] m_receivedData;
     DateTime m_lastDataTimeStamp;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// UDP port number to listen
     /// </summary>
@@ -250,7 +247,6 @@ namespace Lemoine.Cnc
     {
       get { return m_error; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -275,7 +271,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -379,16 +374,14 @@ namespace Lemoine.Cnc
 
         // Check the channel is enabled, else raise an exception not to store the data
         if (!GetBit (digitalSection.ChannelEnabled, ioNumber)) {
-          log.WarnFormat ($"GetDigitalIO: channel {ioNumber} is not enabled ! ChannelEnabled={0:X}",
-                          digitalSection.ChannelEnabled);
+          log.Warn ($"GetDigitalIO: channel {ioNumber} is not enabled ! ChannelEnabled={digitalSection.ChannelEnabled:X}");
           throw new InvalidOperationException ("Channel not enabled");
         }
 
         // Read the data
         byte digitalData = digitalSection.DigitalData;
         if (log.IsDebugEnabled) {
-          log.DebugFormat ("GetDigitalIO: digital data is {0:X}",
-                           digitalData);
+          log.Debug ($"GetDigitalIO: digital data is {digitalData:X}");
         }
         bool result = GetBit (digitalData, ioNumber);
         return result;
@@ -455,8 +448,7 @@ namespace Lemoine.Cnc
                                                                              typeof (AnalogSection));
         // Check the channel is enabled, else raise an exception not to store the data
         if (!GetBit (analogSection.ChannelEnabled, ioNumber)) {
-          log.WarnFormat ($"GetAnalogRaw: channel {ioNumber} is not enabled ! ChannelEnabled={0:X}",
-                          analogSection.ChannelEnabled);
+          log.Warn ($"GetAnalogRaw: channel {ioNumber} is not enabled ! ChannelEnabled={analogSection.ChannelEnabled:X}");
           throw new InvalidOperationException ("Channel not enabled");
         }
         // Get the data position from the the ChannelEnabled property
@@ -494,6 +486,5 @@ namespace Lemoine.Cnc
 
       return (data & (1 << bitNumber - 1)) != 0;
     }
-    #endregion // Methods
   }
 }

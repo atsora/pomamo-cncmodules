@@ -13,12 +13,9 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class FileReader : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     string m_content = null;
     string m_path = null;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Path of the file
     /// </summary>
@@ -28,7 +25,7 @@ namespace Lemoine.Cnc
       set
       {
         if (String.IsNullOrEmpty (value)) {
-          log.ErrorFormat ("DataManipulation.FileReader: path is empty");
+          log.Error ("DataManipulation.FileReader: path is empty");
           Error = true;
         }
         else {
@@ -57,7 +54,7 @@ namespace Lemoine.Cnc
       get
       {
         if (Error) {
-          log.ErrorFormat ("DataManipulation.FileReader: cannot read {0} because of an error state", FilePath);
+          log.Error ($"DataManipulation.FileReader: cannot read {FilePath} because of an error state");
           return "";
         }
 
@@ -73,7 +70,6 @@ namespace Lemoine.Cnc
     /// Return true if the file cannot be read
     /// </summary>
     public bool Error { get; private set; }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor
     /// <summary>
@@ -93,12 +89,11 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor
 
-    #region Methods
     void ReadContent ()
     {
       m_content = "";
       try {
-        log.InfoFormat ("FileReader: reading content of path {0}", FilePath);
+        log.Info ($"FileReader: reading content of path {FilePath}");
         m_content = File.ReadAllText (FilePath);
       }
       catch (Exception e) {
@@ -106,6 +101,5 @@ namespace Lemoine.Cnc
         log.Error ($"DataManipulation.FileReader: error while reading {FilePath}", e);
       }
     }
-    #endregion // Methods
   }
 }

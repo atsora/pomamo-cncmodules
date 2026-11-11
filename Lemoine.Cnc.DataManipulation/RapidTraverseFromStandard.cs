@@ -13,13 +13,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class RapidTraverseFromStandard: Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     double? m_feedrate;
     double? m_standardRapidTraverseRate;
     int m_tolerance = 5; // 5%
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Tolerance in %
     /// 
@@ -73,18 +70,17 @@ namespace Lemoine.Cnc
       get
       {
         if (!m_feedrate.HasValue) {
-          log.ErrorFormat ("RapidTraverse: " +
-                           "no feedrate value");
+          log.Error ("RapidTraverse: no feedrate value");
           throw new Exception ("No feedrate");
         }
         if (!m_standardRapidTraverseRate.HasValue) {
-          log.ErrorFormat ("RapidTraverse: " +
-                           "no standard rapid traverse rate");
+          log.Error ("RapidTraverse: no standard rapid traverse rate");
           throw new Exception ("No standard rapid traverse rate");
         }
         if (m_standardRapidTraverseRate.Value * (100.0-m_tolerance) / 100.0 <= m_feedrate.Value) {
-          log.DebugFormat ("RapidTraverse: " +
-                           "rapid traverse");
+          if (log.IsDebugEnabled) {
+            log.Debug ("RapidTraverse: rapid traverse");
+          }
           return true;
         }
         else {
@@ -101,14 +97,12 @@ namespace Lemoine.Cnc
       get
       {
         if (!RapidTraverse) {
-          log.ErrorFormat ("RapidTraverseRate: " +
-                           "not a rapid traverse");
+          log.Error ("RapidTraverseRate: not a rapid traverse");
           throw new Exception ("Not a rapid traverse");
         }
         return m_feedrate.Value;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -130,7 +124,6 @@ namespace Lemoine.Cnc
 
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method to reset the fact there is no new position for the moment
     /// </summary>
@@ -139,6 +132,5 @@ namespace Lemoine.Cnc
       m_feedrate = null;
       m_standardRapidTraverseRate = null;
     }
-    #endregion // Methods
   }
 }

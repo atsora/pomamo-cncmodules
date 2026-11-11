@@ -24,7 +24,6 @@ namespace Lemoine.Cnc
     /// </summary>
     static readonly string DEFAULT_COMMENT = "#";
 
-    #region Members
     string m_fileName;
     double m_timeout = double.MaxValue;
     string m_separators = DEFAULT_SEPARATORS;
@@ -35,9 +34,7 @@ namespace Lemoine.Cnc
     bool m_keyNotFound = false;
     
     Hashtable m_data = new Hashtable ();
-    #endregion
 
-    #region Getters / Setters    
     /// <summary>
     /// Name of the file to read
     /// </summary>
@@ -92,7 +89,6 @@ namespace Lemoine.Cnc
     public bool KeyNotFound {
       get { return m_keyNotFound; }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -113,7 +109,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: read and parse the file
     /// </summary>
@@ -127,17 +122,10 @@ namespace Lemoine.Cnc
         DateTime lastWriteTime = System.IO.File.GetLastWriteTime (this.FileName);
         TimeSpan age = DateTime.Now - lastWriteTime;
         if (age.TotalSeconds < 0) {
-          log.ErrorFormat ("Start: " +
-                           "bad date/time synchronization, " +
-                           "last write time {0} is after now",
-                           lastWriteTime);
+          log.Error ($"Start: bad date/time synchronization, last write time {lastWriteTime} is after now");
         }
         else if (age.TotalSeconds > this.Timeout) {
-          log.InfoFormat ("Start: " +
-                          "the file is too old, " +
-                          "it is {0} seconds old and the time out is {1} s, " +
-                          "discard it",
-                          age.TotalSeconds, this.Timeout);
+          log.Info ($"Start: the file is too old, it is {age.TotalSeconds} seconds old and the time out is {this.Timeout} s, discard it");
           // Note: do not update the fileError property here
           m_obsoleteFile = true;
           return;
@@ -149,39 +137,32 @@ namespace Lemoine.Cnc
           while (false == streamReader.EndOfStream) {
             string line = streamReader.ReadLine ();
             if (line.StartsWith (this.Comment)) {
-              log.DebugFormat ("Start: " +
-                               "{0} is a comment",
-                               line);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: {line} is a comment");
+              }
               continue;
             }
             string [] values = line.Split (this.m_separators.ToCharArray (),
                                            2,
                                            StringSplitOptions.RemoveEmptyEntries);
             if (values.Length < 1) {
-              log.InfoFormat ("Start: " +
-                              "got an empty data in line {0}",
-                              line);
+              log.Info ($"Start: got an empty data in line {line}");
             }
             else if (values.Length < 2) {
-              log.WarnFormat ("Start: " +
-                              "no key/value pair in line {0}, got only {1}",
-                              line, values [0]);
+              log.Warn ($"Start: no key/value pair in line {line}, got only {values [0]}");
               m_data [""] = values [0].Trim ();
             }
             else {
-              log.DebugFormat ("Start: " +
-                               "in line {0} got key/value {1}={2}",
-                               line, values [0], values [1]);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"Start: in line {line} got key/value {values [0]}={values [1]}");
+              }
               m_data [values [0].Trim ()] = values [1].Trim ();
             }
           }
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Start: " +
-                         "following exception occurred: {0}, " +
-                         "=> set the error property to false",
-                         ex);
+        log.Error ($"Start: following exception occurred: {ex}, => set the error property to false");
         m_fileError = true;
         throw ex;
       }
@@ -196,15 +177,13 @@ namespace Lemoine.Cnc
     {
       string trimmedParam = param.Trim ();
       if (m_data.Contains (trimmedParam)) {
-        log.DebugFormat ("GetString: " +
-                         "get {0} for key {1}",
-                         m_data [trimmedParam], param);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetString: get {m_data [trimmedParam]} for key {param}");
+        }
         return m_data [trimmedParam] as string;
       }
       else {
-        log.ErrorFormat ("GetString: " +
-                         "could not get key {0}",
-                         param);
+        log.Error ($"GetString: could not get key {param}");
         m_keyNotFound = true;
         throw new Exception ("Unknown key");
       }
@@ -261,6 +240,5 @@ namespace Lemoine.Cnc
     {
       return int.Parse (this.GetString (param).TrimEnd (new char [] {'%'}));
     }
-    #endregion
   }
 }

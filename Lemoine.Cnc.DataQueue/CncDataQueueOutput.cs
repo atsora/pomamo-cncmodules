@@ -25,7 +25,6 @@ namespace Lemoine.Cnc
     static readonly int END_OFFSET = 10000000;
     static readonly int MAX_QUANTITY = 9;
 
-    #region Members
     int m_machineId = 0;
     int m_machineModuleId = 0;
     string m_operationCycleBeginKey = null;
@@ -46,9 +45,7 @@ namespace Lemoine.Cnc
     object m_currentMachineModeValue = null;
     Queue<ExchangeData> m_pausedQueue = new Queue<ExchangeData> ();
     bool m_paused = false;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Machine Id
     /// </summary>
@@ -123,9 +120,9 @@ namespace Lemoine.Cnc
     public int MachineModeId
     {
       set {
-        log.DebugFormat ("MachineModeId.set: " +
-                         "machine mode id to {0}",
-                         value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModeId.set: machine mode id to {value}");
+        }
         ExchangeData data =
           ExchangeData.BuildMachineModeIDExchangeData (m_machineId,
                                                       m_machineModuleId,
@@ -142,9 +139,9 @@ namespace Lemoine.Cnc
     {
       set {
         Debug.Assert (null != value);
-        log.DebugFormat ("MachineModeTranslationKeyOrName.set: " +
-                         "machine mode translation key or name to {0}",
-                         value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModeTranslationKeyOrName.set: machine mode translation key or name to {value}");
+        }
 
         ExchangeData data =
           ExchangeData.BuildMachineModeTranslationKeyOrNameExchangeData (m_machineId,
@@ -161,18 +158,17 @@ namespace Lemoine.Cnc
           || (m_previousMachineMode.Value.Equals (data.Value) && m_previousMachineMode.Key.Equals (data.Key))) {
         // First machine mode or same machine mode at least two consecutive times,
         // - empty the paused queue...
-        log.DebugFormat ("AddMachineModeData: " +
-                         "first or same machine mode {0}, empty the paused buffer first of size {1}",
-                         data.Value,
-                         m_pausedQueue.Count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddMachineModeData: first or same machine mode {data.Value}, empty the paused buffer first of size {m_pausedQueue.Count}");
+        }
         while (0 < m_pausedQueue.Count) {
           SetActive ();
           m_queue.Enqueue (m_pausedQueue.Dequeue ());
         }
         // - consider this machine mode
-        log.DebugFormat ("AddMachineModeData: " +
-                         "current machine mode is {0}",
-                         data.Value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddMachineModeData: current machine mode is {data.Value}");
+        }
         m_currentMachineModeValue = data.Value;
         m_currentMachineModeKey = data.Key;
         m_paused = false;
@@ -180,10 +176,9 @@ namespace Lemoine.Cnc
       else if (object.Equals (m_currentMachineModeValue, data.Value)
                && object.Equals (m_currentMachineModeKey, data.Key)) {
         // Discard previousMachineMode, because it occurred only once
-        log.DebugFormat ("AddMachineModeData: " +
-                         "discard previous machine mode {0} " +
-                         "because it occurred only once",
-                         m_previousMachineMode);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddMachineModeData: discard previous machine mode {m_previousMachineMode} because it occurred only once");
+        }
         EmptyPausedQueueDiscardingMachineMode ();
         m_paused = false;
       }
@@ -191,9 +186,9 @@ namespace Lemoine.Cnc
         // - empty the queue first discarding the previous machine modes
         EmptyPausedQueueDiscardingMachineMode ();
         // - make a pause on data acquisition that depend on machine mode
-        log.DebugFormat ("AddMachineModeData: " +
-                         "new machine mode {0}, add it to a paused buffer first",
-                         data.Value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddMachineModeData: new machine mode {data.Value}, add it to a paused buffer first");
+        }
         m_paused = true;
       }
       AddData (data);
@@ -211,9 +206,7 @@ namespace Lemoine.Cnc
           m_queue.Enqueue (pausedData);
         }
         else {
-          log.InfoFormat ("EmptyPausedQueueDiscardingMachineMode: " +
-                          "discard {0}",
-                          pausedData, pausedData.Value);
+          log.Info ($"EmptyPausedQueueDiscardingMachineMode: discard {pausedData} value={pausedData.Value}");
         }
       }
     }
@@ -225,15 +218,15 @@ namespace Lemoine.Cnc
     void AddData (ExchangeData data)
     {
       if (m_paused) {
-        log.DebugFormat ("AddData: " +
-                         "enqueue in the buffer {0} (paused)",
-                         data);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddData: enqueue in the buffer {data} (paused)");
+        }
         m_pausedQueue.Enqueue (data);
       }
       else {
-        log.DebugFormat ("AddData: " +
-                         "enqueue in the file fifo {0}",
-                         data);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddData: enqueue in the file fifo {data}");
+        }
         m_queue.Enqueue (data);
       }
     }
@@ -244,9 +237,9 @@ namespace Lemoine.Cnc
     public int MachineModuleActivityModeId
     {
       set {
-        log.DebugFormat ("MachineModuleActivityModeId.set: " +
-                         "machine mode id to {0}",
-                         value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModuleActivityModeId.set: machine mode id to {value}");
+        }
         ExchangeData data =
           ExchangeData.BuildMachineModuleActivityIDExchangeData (m_machineId,
                                                                  m_machineModuleId,
@@ -263,9 +256,9 @@ namespace Lemoine.Cnc
     {
       set {
         Debug.Assert (null != value);
-        log.DebugFormat ("MachineModuleActivityModeTranslationKeyOrName.set: " +
-                         "machine mode translation key or name to {0}",
-                         value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModuleActivityModeTranslationKeyOrName.set: machine mode translation key or name to {value}");
+        }
 
         ExchangeData data =
           ExchangeData.BuildMachineModuleActivityTranslationKeyOrNameExchangeData (m_machineId,
@@ -313,9 +306,9 @@ namespace Lemoine.Cnc
     {
       set {
         if (value != m_operationCycleVariable) {
-          log.DebugFormat ("OperationCycleVariable.set: " +
-                           "operation cycle variable from {0} to  {1}",
-                           m_operationCycleVariable, value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"OperationCycleVariable.set: operation cycle variable from {m_operationCycleVariable} to  {value}");
+          }
 
           if (value.ToString ().Equals (this.m_operationCycleBeginKey)) {
             StartCycle ();
@@ -348,9 +341,9 @@ namespace Lemoine.Cnc
     {
       set {
         if (value != m_startEndVariable) {
-          log.DebugFormat ("StartEndVariable.set: " +
-                           "start/end variable from {0} to  {1}",
-                           m_startEndVariable, value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"StartEndVariable.set: start/end variable from {m_startEndVariable} to  {value}");
+          }
 
           if (value < END_OFFSET) {
             StartCycle ();
@@ -366,7 +359,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -392,7 +384,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -416,7 +407,7 @@ namespace Lemoine.Cnc
                                                defaultConfigReader);
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Start: the queue could not be created, the configuration could not be loaded probably, {0}, StackTrace={1}", ex, ex.StackTrace);
+          log.Error ($"Start: the queue could not be created, the configuration could not be loaded probably, {ex}, StackTrace={ex.StackTrace}");
           Debug.Assert (null == m_queue);
           return false;
         }
@@ -448,7 +439,7 @@ namespace Lemoine.Cnc
       // Check if v is a collection
       var collection = v as ICollection;
       if (collection == null) {
-        log.ErrorFormat ("EnqueueCncAlarm: v is not a collection");
+        log.Error ("EnqueueCncAlarm: v is not a collection");
         return;
       }
 
@@ -486,33 +477,36 @@ namespace Lemoine.Cnc
     {
       try {
         if ((bool)v) {
-          log.DebugFormat ("StopCncValue: stop the Cnc Values {0}", param);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"StopCncValue: stop the Cnc Values {param}");
+          }
           foreach (string fieldKey in param.Split (new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) {
             if (m_stoppedCncValues.Contains (fieldKey)) {
-              log.DebugFormat ("StopCncValue: " +
-                               "{0} has already been enqueued " +
-                               "=> continue with the next field",
-                               fieldKey);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"StopCncValue: {fieldKey} has already been enqueued => continue with the next field");
+              }
               continue;
             }
             ExchangeData data = ExchangeData.BuildStopCncValueExchangeData (
               m_machineId, m_machineModuleId, DateTime.UtcNow, fieldKey);
             try {
-              log.DebugFormat ("StopCncValue: enqueue {0}", data);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"StopCncValue: enqueue {data}");
+              }
               AddData (data);
               // Enqueue was successful: add the data in the set of already stopped cnc values
               // not to enqueue it too much
               m_stoppedCncValues.Add (fieldKey);
             }
             catch (Exception ex) {
-              log.ErrorFormat ("StopCncValue: enqueueing {0} failed with {1}", data, ex);
+              log.Error ($"StopCncValue: enqueueing {data} failed with {ex}");
             }
           }
         }
         // Else do nothing
       }
       catch (Exception ex) {
-        log.ErrorFormat ("StopCncValue: {0}", ex);
+        log.Error ($"StopCncValue: {ex}");
         throw ex;
       }
     }
@@ -528,7 +522,7 @@ namespace Lemoine.Cnc
         StopCncValue (param, !((bool)v));
       }
       catch (Exception ex) {
-        log.ErrorFormat ("StopCncValueIfNot: {0}", ex);
+        log.Error ($"StopCncValueIfNot: {ex}");
         throw ex;
       }
     }
@@ -541,7 +535,7 @@ namespace Lemoine.Cnc
     public void EnqueueCncVariableSet (string param, object v)
     {
       if (null == v) {
-        log.ErrorFormat ("EnqueueCncVariableSet: v is null");
+        log.Error ("EnqueueCncVariableSet: v is null");
         throw new ArgumentNullException ();
       }
 
@@ -582,7 +576,7 @@ namespace Lemoine.Cnc
         filtered = GetFilteredCncVariableSet<long> ((IDictionary<string, long>)cncVariableSet);
       }
       else {
-        log.ErrorFormat ("GetFilteredCncVariableSet: not a supported IDictionary type {0}", cncVariableSet.GetType ());
+        log.Error ($"GetFilteredCncVariableSet: not a supported IDictionary type {cncVariableSet.GetType ()}");
         throw new ArgumentException ("Not a supported IDictionary type");
       }
       return filtered;
@@ -599,9 +593,9 @@ namespace Lemoine.Cnc
     {
       DateTime effectiveDateTime = TruncateToSeconds (DateTime.UtcNow);
       if (m_detectionTimeStamp < effectiveDateTime) {
-        log.DebugFormat ("AddDetectionTimeStamp: " +
-                         "date/time {0}",
-                         effectiveDateTime);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddDetectionTimeStamp: date/time {effectiveDateTime}");
+        }
         ExchangeData data =
           ExchangeData.BuildDetectionTimeStampExchangeData (m_machineId,
                                                            m_machineModuleId,
@@ -803,8 +797,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.ChangeIsStartCycle)) {
           if (m_stampVariableChangeTracker.IsVariableValueChange (variableName, variableValue)) { // return false in case of a new variable
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "ChangeIsStartCycle");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SendVariableToDetectionMethod: ChangeIsStartCycle");
+            }
             ExchangeData data =
               ExchangeData.BuildStartCycleExchangeData (m_machineId,
                                                         m_machineModuleId,
@@ -814,8 +809,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.ChangeIsStopCycle)) {
           if (m_stampVariableChangeTracker.IsVariableValueChange (variableName, variableValue)) { // return false in case of a new variable
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "ChangeIsStopCycle");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SendVariableToDetectionMethod: ChangeIsStopCycle");
+            }
             ExchangeData data = ExchangeData.BuildStopCycleExchangeData (m_machineId,
                                                                         m_machineModuleId,
                                                                         DateTime.UtcNow);
@@ -824,8 +820,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.StartCycleStrictlyPositive)) {
           if (0 < variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "StartCycleStrictlyPositive");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SendVariableToDetectionMethod: StartCycleStrictlyPositive");
+            }
             ExchangeData data =
               ExchangeData.BuildStartCycleExchangeData (m_machineId,
                                                         m_machineModuleId,
@@ -835,9 +832,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.StartCycleOperationCode)) {
           if (0 != variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "StartCycleOperationCode operationCode={0}",
-                             variableValue);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"SendVariableToDetectionMethod: StartCycleOperationCode operationCode={variableValue}");
+            }
             ExchangeData data = ExchangeData.BuildStartCycleExchangeDataWithOperationCode (
               m_machineId, m_machineModuleId, DateTime.UtcNow, variableValue.ToString ());
             AddData (data);
@@ -845,8 +842,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.EndCycleStrictlyPositive)) {
           if (0 < variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "EndCycleStrictlyPositive");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SendVariableToDetectionMethod: EndCycleStrictlyPositive");
+            }
             ExchangeData data = ExchangeData.BuildStopCycleExchangeData (
               m_machineId, m_machineModuleId, DateTime.UtcNow);
             AddData (data);
@@ -854,9 +852,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.EndCycleOperationCode)) {
           if (0 != variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "EndCycleOperationCode operationCode={0}",
-                             variableValue);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"SendVariableToDetectionMethod: EndCycleOperationCode operationCode={variableValue}");
+            }
             ExchangeData data =
               ExchangeData.BuildStopCycleExchangeDataWithOperationCode (m_machineId,
                                                                         m_machineModuleId,
@@ -867,8 +865,9 @@ namespace Lemoine.Cnc
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.EndCycleZero)) {
           if (0 == variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "EndCycleZero");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SendVariableToDetectionMethod: EndCycleZero");
+            }
             ExchangeData data =
               ExchangeData.BuildStopCycleExchangeData (m_machineId,
                                                        m_machineModuleId,
@@ -879,9 +878,9 @@ namespace Lemoine.Cnc
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.EndCycleQuantityOrStamp)) {
           if (0 != variableValue) {
             if ((0 < variableValue) && (variableValue <= MAX_QUANTITY)) {
-              log.DebugFormat ("SendVariableToDetectionMethod: " +
-                               "EndCycleQuantityOrStamp with quantity={0}",
-                               variableValue);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"SendVariableToDetectionMethod: EndCycleQuantityOrStamp with quantity={variableValue}");
+              }
               ExchangeData data =
                 ExchangeData.BuildQuantityExchangeData (m_machineId,
                                                         m_machineModuleId,
@@ -890,18 +889,18 @@ namespace Lemoine.Cnc
               AddData (data);
             }
             else { // Stamp
-              log.DebugFormat ("SendVariableToDetectionMethod: " +
-                               "EndCycleQuantityOrStamp with stamp {0}={1}",
-                               variableName, variableValue);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"SendVariableToDetectionMethod: EndCycleQuantityOrStamp with stamp {variableName}={variableValue}");
+              }
               AddStamp (variableName, variableValue);
             }
           }
         }
         if (detectionMethod.HasFlag (Lemoine.Model.DetectionMethod.EndCycleOperationCodeQuantity)) {
           if (0 != variableValue) {
-            log.DebugFormat ("SendVariableToDetectionMethod: " +
-                             "EndCycleOperationCodeQuantity with {0}",
-                             variableValue);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"SendVariableToDetectionMethod: EndCycleOperationCodeQuantity with {variableValue}");
+            }
             ExchangeData data =
               ExchangeData.BuildStopCycleExchangeDataWithOperationCodeQuantity (m_machineId,
                                                                                 m_machineModuleId,
@@ -925,7 +924,7 @@ namespace Lemoine.Cnc
     void AddStampIfNotNull (string variableName, double variableValue)
     {
       if (0 == variableValue) {
-        log.InfoFormat ("AddStampIfNotNull: variable was reset to 0 => do not add the stamp in the queue");
+        log.Info ("AddStampIfNotNull: variable was reset to 0 => do not add the stamp in the queue");
       }
       else { // 0 != variableValue
         ExchangeData data = ExchangeData.BuildStampExchangeData (
@@ -958,7 +957,7 @@ namespace Lemoine.Cnc
     /// <param name="autoSequence">auto-sequence status</param>
     public void SetAutoSequence (string param, object autoSequence)
     {
-      log.WarnFormat ("SetAutoSequence: deprecated");
+      log.Warn ("SetAutoSequence: deprecated");
       return;
     }
 
@@ -1025,6 +1024,5 @@ namespace Lemoine.Cnc
       return new DateTime (t.Year, t.Month, t.Day,
                           t.Hour, t.Minute, t.Second, t.Kind);
     }
-    #endregion // Methods
   }
 }

@@ -35,7 +35,7 @@ namespace Lemoine.Cnc
     public IList<CncAlarm> GetAlarms (string param)
     {
       if (m_error) {
-        log.ErrorFormat ("GetAlarms: Error while loading the XML");
+        log.Error ("GetAlarms: Error while loading the XML");
         throw new Exception ("Error while loading XML");
       }
 

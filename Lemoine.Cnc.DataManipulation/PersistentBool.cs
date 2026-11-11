@@ -16,11 +16,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class PersistentBool : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_data = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Persistent stored value
     /// </summary>
@@ -50,8 +47,6 @@ namespace Lemoine.Cnc
       }
     }
 
-    #endregion // Getters / Setters
-
     #region Constructors / Destructor / ToString methods
     /// <summary>
     /// Description of the constructor
@@ -71,7 +66,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -115,6 +109,5 @@ namespace Lemoine.Cnc
         m_data = false;
       }
     }
-    #endregion // Methods
   }
 }

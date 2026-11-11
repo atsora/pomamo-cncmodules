@@ -19,9 +19,6 @@ namespace Lemoine.Cnc.Module.Brother
   {
     readonly ILog log = LogManager.GetLogger (typeof (CncAlarmBuilder).FullName);
 
-    #region Getters / Setters
-    #endregion // Getters / Setters
-
     #region Constructors
     /// <summary>
     /// Constructor
@@ -35,7 +32,7 @@ namespace Lemoine.Cnc.Module.Brother
     {
       // Reading the type
       if (!int.TryParse (typeStr, out int type) || type < 0 || type > 23) {
-        log.ErrorFormat ("Brother.CreateMaintenanceAlarm - invalid type: {0}", typeStr);
+        log.Error ($"Brother.CreateMaintenanceAlarm - invalid type: {typeStr}");
         return null;
       }
 

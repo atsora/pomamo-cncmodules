@@ -35,19 +35,17 @@ namespace Lemoine.Cnc
         string[] parts = latestBlock.Split ('=');
         if (2 == parts.Length) {
           int v = int.Parse (parts [2]);
-          log.DebugFormat ("GetBlockValueInt: " +
-                           "about to add a new value {0} from line {1} " +
-                           "for key {2}",
-                           v, latestBlock,
-                           key);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetBlockValueInt: about to add a new value {v} from line {latestBlock} for key {key}");
+          }
           this.m_blockValues [key] = v;
         }
       }
       
       int result = (int) this.m_blockValues [key];
-      log.DebugFormat ("GetBlockValueInt: " +
-                       "return {0} for key {1}",
-                       result, key);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetBlockValueInt: return {result} for key {key}");
+      }
       return result;
     }
     
@@ -104,30 +102,23 @@ namespace Lemoine.Cnc
           nextSequence = GetLong (nextSequenceXPath);
         }
         catch (Exception ex) {
-          log.WarnFormat ("Start: " +
-                          "could not read nextSequence value xpath={0}, {1}, " +
-                          "=> use the default 0 instead",
-                          nextSequenceXPath, ex);
+          log.Warn ($"Start: could not read nextSequence value xpath={nextSequenceXPath}, {ex}, => use the default 0 instead");
         }
       }
       try {
         string instance = GetString (instanceXPath);
-        log.DebugFormat ("Start: " +
-                         "got instance {0}",
-                         instance);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Start: got instance {instance}");
+        }
         if (!instance.Equals (this.m_blockInstance)) {
-          log.InfoFormat ("Start: " +
-                          "instance was updated from {0} to {1}",
-                          this.m_blockInstance, instance);
+          log.Info ($"Start: instance was updated from {this.m_blockInstance} to {instance}");
           this.m_blockNextSequence = nextSequence;
           this.m_blockInstance = instance;
           this.m_blockValues.Clear ();
         }
       }
       catch (Exception ex) {
-        log.WarnFormat ("Start: " +
-                        "could not read the instanceId xpath={0}, {1}",
-                        instanceXPath, ex);
+        log.Warn ($"Start: could not read the instanceId xpath={instanceXPath}, {ex}");
       }
       
       // 4. Read the blocks
@@ -146,17 +137,13 @@ namespace Lemoine.Cnc
         if (m_xmlns.Count == 0) {
           if (0 == m_mtconnectStreamsPrefix.Length) {
             blockXmlnsManager = null;
-            log.InfoFormat ("GetBlocks: " +
-                            "no namespace for MTConect Streams");
+            log.Info ("GetBlocks: no namespace for MTConect Streams");
           }
           else {
             blockXmlnsManager = new XmlNamespaceManager (blockPathNavigator.NameTable);
             blockXmlnsManager.AddNamespace (m_mtconnectStreamsPrefix,
                                             DEFAULT_MTCONNECTSTREAMS_NAMESPACE);
-            log.InfoFormat ("GetBlocks: " +
-                            "use default namespace {0} for MTConnect Streams Prefix {1}",
-                            DEFAULT_MTCONNECTSTREAMS_NAMESPACE,
-                            m_mtconnectStreamsPrefix);
+            log.Info ($"GetBlocks: use default namespace {DEFAULT_MTCONNECTSTREAMS_NAMESPACE} for MTConnect Streams Prefix {m_mtconnectStreamsPrefix}");
           }
         }
         else {
@@ -177,17 +164,15 @@ namespace Lemoine.Cnc
         }
         string instance = GetValidValue (node, instanceXPath);
         if (0 == this.m_blockInstance.Length) {
-          log.DebugFormat ("GetBlocks: " +
-                           "set instance={0} sequence={1} to replace an empty instance",
-                           instance, 0);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetBlocks: set instance={instance} sequence={0} to replace an empty instance");
+          }
           this.m_blockInstance = instance;
           this.m_blockNextSequence = 0;
           this.m_blockValues.Clear ();
         }
         else if (!this.m_blockInstance.Equals (instance)) {
-          log.InfoFormat ("GetBlocks: " +
-                          "instance was updated from {0} to {1}",
-                          this.m_blockInstance, instance);
+          log.Info ($"GetBlocks: instance was updated from {this.m_blockInstance} to {instance}");
           this.m_blockInstance = instance;
           this.m_blockNextSequence = 0;
           this.m_blockValues.Clear ();
@@ -220,7 +205,7 @@ namespace Lemoine.Cnc
         m_hasBlocks = true;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("GetBlocks: {0}", ex);
+        log.Error ($"GetBlocks: {ex}");
         throw;
       }
       

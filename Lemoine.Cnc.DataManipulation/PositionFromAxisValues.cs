@@ -15,13 +15,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class PositionFromAxisValues : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     Position m_position;
     bool m_axisPositionSet = false;
     string m_axisName = "";
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Axis name
     /// </summary>
@@ -64,9 +61,7 @@ namespace Lemoine.Cnc
           return m_position.C;
         }
         else {
-          log.ErrorFormat ("AxisPosition.get: " +
-                           "invalid axis name {0}",
-                           m_axisName);
+          log.Error ($"AxisPosition.get: invalid axis name {m_axisName}");
           throw new Exception ("Invalid axis name");
         }
       }
@@ -74,63 +69,61 @@ namespace Lemoine.Cnc
       {
         m_axisPositionSet = false;
         if (m_axisName.Equals ("X", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set X position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set X position {value}");
+          }
           m_position.X = value;
         }
         else if (m_axisName.Equals ("Y", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set Y position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set Y position {value}");
+          }
           m_position.Y = value;
         }
         else if (m_axisName.Equals ("Z", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set Z position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set Z position {value}");
+          }
           m_position.Z = value;
         }
         else if (m_axisName.Equals ("U", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set U position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set U position {value}");
+          }
           m_position.U = value;
         }
         else if (m_axisName.Equals ("V", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set V position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set V position {value}");
+          }
           m_position.V = value;
         }
         else if (m_axisName.Equals ("W", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set W position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set W position {value}");
+          }
           m_position.W = value;
         }
         else if (m_axisName.Equals ("A", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set A position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set A position {value}");
+          }
           m_position.A = value;
         }
         else if (m_axisName.Equals ("B", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set B position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set B position {value}");
+          }
           m_position.B = value;
         }
         else if (m_axisName.Equals ("C", StringComparison.InvariantCultureIgnoreCase)) {
-          log.DebugFormat ("AxisPosition.set: " +
-                           "set C position {0}",
-                           value);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AxisPosition.set: set C position {value}");
+          }
           m_position.C = value;
         }
         else {
-          log.ErrorFormat ("AxisPosition.set: " +
-                           "invalid axis name {0}",
-                           m_axisName);
+          log.Error ($"AxisPosition.set: invalid axis name {m_axisName}");
           return; // leave m_axisPositionSet set to false
         }
         m_axisPositionSet = true;
@@ -143,8 +136,7 @@ namespace Lemoine.Cnc
     public Position Position {
       get {
         if (!m_axisPositionSet) {
-          log.ErrorFormat ("Position.set: " +
-                           "no axis position was set");
+          log.Error ("Position.set: no axis position was set");
           throw new Exception ("No axis position set");
         }
         return m_position;
@@ -207,7 +199,6 @@ namespace Lemoine.Cnc
       }
       return projection;
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>

@@ -14,14 +14,11 @@ namespace Lemoine.Cnc
   /// </summary>
   public partial class SimulationScenario
   {
-    #region Getters / Setters
     ScenarioReaderCncAlarm ReaderCncAlarm
     {
       get { return m_readers['A'] as ScenarioReaderCncAlarm; }
     }
-    #endregion // Getters / Setters
 
-    #region Methods
     /// <summary>
     /// Get cnc alarms
     /// </summary>
@@ -41,6 +38,5 @@ namespace Lemoine.Cnc
         return data;
       }
     }
-    #endregion // Methods
   }
 }

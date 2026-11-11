@@ -23,7 +23,6 @@ namespace Lemoine.Cnc
     static readonly double DEFAULT_FEEDRATE_OVERRIDE_THRESHOLD = 1.0;
     static readonly double DEFAULT_RAPID_TRAVERSE_OVERRIDE_THRESHOLD = 1.0;
     
-    #region Members
     double m_feedrateOverrideThreshold = DEFAULT_FEEDRATE_OVERRIDE_THRESHOLD;
     double m_rapidTraverseOverrideThreshold = DEFAULT_RAPID_TRAVERSE_OVERRIDE_THRESHOLD;
 
@@ -87,9 +86,7 @@ namespace Lemoine.Cnc
     int m_machineModeId = 0;
     bool m_activeProgram = false;
     bool m_activeProgrammedFeedrate = false;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Feedrate override threshold
     /// 
@@ -738,7 +735,6 @@ namespace Lemoine.Cnc
         return m_activeProgrammedFeedrate;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -759,7 +755,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -1348,7 +1343,6 @@ namespace Lemoine.Cnc
       }
       return (int)Lemoine.Model.MachineModeId.MissingInfo;
     }
-    #endregion // Methods
   }
 }
 

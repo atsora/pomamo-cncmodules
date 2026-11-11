@@ -20,12 +20,9 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Operations : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     readonly Stack m_stack = new Stack ();
     bool error = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// An error occurred
     /// </summary>
@@ -33,7 +30,6 @@ namespace Lemoine.Cnc
     {
       get { return error; }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -54,7 +50,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -103,9 +98,9 @@ namespace Lemoine.Cnc
     public double GetDouble (string param)
     {
       CultureInfo usCultureInfo = new CultureInfo ("en-US");
-      log.DebugFormat ("GetDouble: " +
-                       "param={0}",
-                       param);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetDouble: param={param}");
+      }
       try {
         return double.Parse (param,
                              usCultureInfo);
@@ -124,9 +119,9 @@ namespace Lemoine.Cnc
     /// <returns></returns>
     public int GetInt (string param)
     {
-      log.DebugFormat ("GetInt: " +
-                       "param={0}",
-                       param);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetInt: param={param}");
+      }
       try {
         return int.Parse (param);
       }
@@ -144,9 +139,9 @@ namespace Lemoine.Cnc
     /// <returns></returns>
     public uint GetUInt (string param)
     {
-      log.DebugFormat ("GetUInt: " +
-                       "param={0}",
-                       param);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetUInt: param={param}");
+      }
       try {
         return uint.Parse (param);
       }
@@ -197,9 +192,9 @@ namespace Lemoine.Cnc
     public int GetSize (string param)
     {
       int result = m_stack.Count;
-      log.DebugFormat ("GetSize: " +
-                       "the size of the stack is {0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetSize: the size of the stack is {result}");
+      }
       return result;
     }
 
@@ -234,8 +229,7 @@ namespace Lemoine.Cnc
     public object IncIfNotZero (string incCst)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("Inc: " +
-                         "not enough elements in the stack");
+        log.Error ("Inc: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -293,23 +287,19 @@ namespace Lemoine.Cnc
             }
           }
           else {
-            log.ErrorFormat ("Inc: " +
-                             "not supported types for x={0}",
-                             x);
+            log.Error ($"Inc: not supported types for x={x}");
             error = true;
             throw new ArgumentException ("Unsupported types");
           }
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Add: " +
-                           "{0} in Pop",
-                           ex);
+          log.Error ($"Add: {ex} in Pop");
           error = true;
           throw;
         }
       }
       else {
-        log.ErrorFormat ("Inc: {0} not an integer", incCst);
+        log.Error ($"Inc: {incCst} not an integer");
         error = true;
         throw new Exception ("Inc with a non integer value");
       }
@@ -324,8 +314,7 @@ namespace Lemoine.Cnc
     public object Add (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Add: " +
-                         "not enough elements in the stack");
+        log.Error ("Add: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -335,9 +324,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Add: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Add: {ex} in Pop");
         error = true;
         throw;
       }
@@ -356,9 +343,7 @@ namespace Lemoine.Cnc
             result = (double)x + (uint)y;
           }
           else {
-            log.ErrorFormat ("Add: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Add: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -376,9 +361,7 @@ namespace Lemoine.Cnc
             result = (long)x + (uint)y;
           }
           else {
-            log.ErrorFormat ("Add: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Add: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -396,9 +379,7 @@ namespace Lemoine.Cnc
             result = (int)x + (uint)y;
           }
           else {
-            log.ErrorFormat ("Add: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Add: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -416,29 +397,23 @@ namespace Lemoine.Cnc
             result = (uint)x + (uint)y;
           }
           else {
-            log.ErrorFormat ("Add: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Add: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
         else {
-          log.ErrorFormat ("Add: " +
-                           "not supported types for x={0} y={1}",
-                           x, y);
+          log.Error ($"Add: not supported types for x={x} y={y}");
           throw new ArgumentException ("Unsupported types");
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Add: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Add: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Add: " +
-                       "{0}+{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Add: {x}+{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -453,8 +428,7 @@ namespace Lemoine.Cnc
     public object Substract (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Substract: " +
-                         "not enough elements in the stack");
+        log.Error ("Substract: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -464,9 +438,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Substract: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Substract: {ex} in Pop");
         error = true;
         throw;
       }
@@ -485,9 +457,7 @@ namespace Lemoine.Cnc
             result = (double)x - (uint)y;
           }
           else {
-            log.ErrorFormat ("Substract: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Substract: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -505,9 +475,7 @@ namespace Lemoine.Cnc
             result = (long)x - (uint)y;
           }
           else {
-            log.ErrorFormat ("Substract: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Substract: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -525,9 +493,7 @@ namespace Lemoine.Cnc
             result = (int)x - (uint)y;
           }
           else {
-            log.ErrorFormat ("Substract: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Substract: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -545,29 +511,23 @@ namespace Lemoine.Cnc
             result = (uint)x - (uint)y;
           }
           else {
-            log.ErrorFormat ("Substract: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Substract: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
         else {
-          log.ErrorFormat ("Substract: " +
-                           "not supported types for x={0} y={1}",
-                           x, y);
+          log.Error ($"Substract: not supported types for x={x} y={y}");
           throw new ArgumentException ("Unsupported types");
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Substract: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Substract: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Substract: " +
-                       "{0}-{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Substract: {x}-{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -581,8 +541,7 @@ namespace Lemoine.Cnc
     public object Multiply (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Multiply: " +
-                         "not enough elements in the stack");
+        log.Error ("Multiply: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -592,9 +551,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Multiply: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Multiply: {ex} in Pop");
         error = true;
         throw;
       }
@@ -628,9 +585,7 @@ namespace Lemoine.Cnc
             result = (double)x * (uint)y;
           }
           else {
-            log.ErrorFormat ("Multiply: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Multiply: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -648,9 +603,7 @@ namespace Lemoine.Cnc
             result = (long)x * (uint)y;
           }
           else {
-            log.ErrorFormat ("Multiply: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Multiply: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -668,9 +621,7 @@ namespace Lemoine.Cnc
             result = (int)x * (uint)y;
           }
           else {
-            log.ErrorFormat ("Multiply: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Multiply: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -688,29 +639,23 @@ namespace Lemoine.Cnc
             result = (uint)x * (uint)y;
           }
           else {
-            log.ErrorFormat ("Multiply: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Multiply: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
         else {
-          log.ErrorFormat ("Multiply: " +
-                           "not supported types for x={0} y={1}",
-                           x, y);
+          log.Error ($"Multiply: not supported types for x={x} y={y}");
           throw new ArgumentException ("Unsupported types");
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Multiply: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Multiply: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Multiply: " +
-                       "{0}*{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Multiply: {x}*{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -725,8 +670,7 @@ namespace Lemoine.Cnc
     public object MultiplyDouble (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("MultiplyDouble: " +
-                         "not enough elements in the stack");
+        log.Error ("MultiplyDouble: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -748,8 +692,7 @@ namespace Lemoine.Cnc
     public object Divide (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Divide: " +
-                         "not enough elements in the stack");
+        log.Error ("Divide: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -759,9 +702,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Divide: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Divide: {ex} in Pop");
         error = true;
         throw;
       }
@@ -795,9 +736,7 @@ namespace Lemoine.Cnc
             result = (double)x / (uint)y;
           }
           else {
-            log.ErrorFormat ("Divide: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Divide: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -815,9 +754,7 @@ namespace Lemoine.Cnc
             result = (long)x / (uint)y;
           }
           else {
-            log.ErrorFormat ("Divide: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Divide: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -835,9 +772,7 @@ namespace Lemoine.Cnc
             result = (int)x / (uint)y;
           }
           else {
-            log.ErrorFormat ("Divide: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Divide: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
@@ -855,29 +790,23 @@ namespace Lemoine.Cnc
             result = (uint)x / (uint)y;
           }
           else {
-            log.ErrorFormat ("Divide: " +
-                             "not supported types for x={0} y={1}",
-                             x, y);
+            log.Error ($"Divide: not supported types for x={x} y={y}");
             throw new ArgumentException ("Unsupported types");
           }
         }
         else {
-          log.ErrorFormat ("Divide: " +
-                           "not supported types for x={0} y={1}",
-                           x, y);
+          log.Error ($"Divide: not supported types for x={x} y={y}");
           throw new ArgumentException ("Unsupported types");
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Divide: " +
-                         "exception {0} for x={1} y={2} typex={3} typey={4}",
-                         ex, x, y, (null != x) ? x.GetType () : null, (null != y) ? y.GetType () : null);
+        log.Error ($"Divide: exception {ex} for x={x} y={y} typex={((null != x) ? x.GetType () : null)} typey={((null != y) ? y.GetType () : null)}");
         error = true;
         throw;
       }
-      log.DebugFormat ("Divide: " +
-                       "{0}/{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Divide: {x}/{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -892,8 +821,7 @@ namespace Lemoine.Cnc
     public object DivideDouble (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("DivideDouble: " +
-                         "not enough elements in the stack");
+        log.Error ("DivideDouble: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -911,7 +839,7 @@ namespace Lemoine.Cnc
     public object AbsoluteDouble (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("AbsoluteDouble: not enough elements in the stack");
+        log.Error ("AbsoluteDouble: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -936,9 +864,7 @@ namespace Lemoine.Cnc
           break;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Average: " +
-                           "{0} in Pop",
-                           ex);
+          log.Error ($"Average: {ex} in Pop");
           error = true;
           throw;
         }
@@ -954,9 +880,9 @@ namespace Lemoine.Cnc
       }
       else {
         double average = sum / count;
-        log.DebugFormat ("Average: " +
-                         "sum={0} count={1}",
-                         sum, count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Average: sum={sum} count={count}");
+        }
         m_stack.Push (average);
         return average;
       }
@@ -980,9 +906,7 @@ namespace Lemoine.Cnc
           break;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Max: " +
-                           "{0} in Pop",
-                           ex);
+          log.Error ($"Max: {ex} in Pop");
           error = true;
           throw;
         }
@@ -999,9 +923,9 @@ namespace Lemoine.Cnc
         throw new InvalidOperationException ("No value to get an average");
       }
       else {
-        log.DebugFormat ("Max: " +
-                         "{0} count={1}",
-                         max, count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Max: {max} count={count}");
+        }
         m_stack.Push (max);
         return max;
       }
@@ -1025,9 +949,7 @@ namespace Lemoine.Cnc
           break;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Min: " +
-                           "{0} in Pop",
-                           ex);
+          log.Error ($"Min: {ex} in Pop");
           error = true;
           throw;
         }
@@ -1044,9 +966,9 @@ namespace Lemoine.Cnc
         throw new InvalidOperationException ("No value to get an average");
       }
       else {
-        log.DebugFormat ("Min: " +
-                         "{0} count={1}",
-                         min, count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Min: {min} count={count}");
+        }
         m_stack.Push (min);
         return min;
       }
@@ -1063,8 +985,7 @@ namespace Lemoine.Cnc
     public object IsEqual (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("IsEqual: " +
-                         "not enough elements in the stack");
+        log.Error ("IsEqual: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1074,9 +995,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("IsEqual: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"IsEqual: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1084,15 +1003,13 @@ namespace Lemoine.Cnc
         result = object.Equals (x.ToString (), y.ToString ());
       }
       catch (Exception ex) {
-        log.ErrorFormat ("IsEqual: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"IsEqual: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("IsEqual: " +
-                       "({0}=={1})={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"IsEqual: ({x}=={y})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1107,8 +1024,7 @@ namespace Lemoine.Cnc
     public object If (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("If: " +
-                         "not enough elements in the stack");
+        log.Error ("If: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1119,9 +1035,7 @@ namespace Lemoine.Cnc
         a = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("If: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"If: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1129,23 +1043,22 @@ namespace Lemoine.Cnc
         test = (bool)a;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("If: " +
-                         "exception {0} for a={0} b={1}",
-                         ex, a, b);
+        log.Error ($"If: exception for a={a} b={b}", ex);
         error = true;
         throw;
       }
       if (test) {
-        log.DebugFormat ("If: " +
-                         "{0} => {1}",
-                         a, b);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"If: {a} => {b}");
+        }
         m_stack.Push (b);
         return b;
       }
       else {
         // Raise an exception, not to set the value
-        log.DebugFormat ("If: " +
-                         "{0} is false, raise an exception", a);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"If: {a} is false, raise an exception");
+        }
         throw new Exception ("Condition is not true");
       }
     }
@@ -1160,8 +1073,7 @@ namespace Lemoine.Cnc
     public object IfElse (string param)
     {
       if (m_stack.Count < 3) {
-        log.ErrorFormat ("IfElse: " +
-                         "not enough elements in the stack");
+        log.Error ("IfElse: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1172,9 +1084,7 @@ namespace Lemoine.Cnc
         a = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("IfElse: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"IfElse: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1182,15 +1092,13 @@ namespace Lemoine.Cnc
         result = (bool)a ? b : c;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("IfElse: " +
-                         "exception {0} for a={0} b={1} c={2}",
-                         ex, a, b, c);
+        log.Error ($"IfElse: exception for a={a} b={b} c={c}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("IfElse: " +
-                       "({0}?{1}:{2})={3}",
-                       a, b, c, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"IfElse: ({a}?{b}:{c})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1208,8 +1116,7 @@ namespace Lemoine.Cnc
     public object Gt (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Gt: " +
-                         "not enough elements in the stack");
+        log.Error ("Gt: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1219,9 +1126,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Gt: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Gt: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1231,15 +1136,13 @@ namespace Lemoine.Cnc
         result = x1 > y1;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Gt: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Gt: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Gt: " +
-                       "({0}>{1})={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Gt: ({x}>{y})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1255,8 +1158,7 @@ namespace Lemoine.Cnc
     public object Ge (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Ge: " +
-                         "not enough elements in the stack");
+        log.Error ("Ge: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1266,9 +1168,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Ge: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Ge: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1278,15 +1178,13 @@ namespace Lemoine.Cnc
         result = x1 >= y1;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Ge: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Ge: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Gt: " +
-                       "({0}>={1})={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Gt: ({x}>={y})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1302,8 +1200,7 @@ namespace Lemoine.Cnc
     public object Lt (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Lt: " +
-                         "not enough elements in the stack");
+        log.Error ("Lt: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1313,9 +1210,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Lt: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Lt: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1325,15 +1220,13 @@ namespace Lemoine.Cnc
         result = x1 < y1;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Lt: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Lt: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Lt: " +
-                       "({0}<{1})={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Lt: ({x}<{y})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1349,8 +1242,7 @@ namespace Lemoine.Cnc
     public object Le (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Le: " +
-                         "not enough elements in the stack");
+        log.Error ("Le: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1360,9 +1252,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Le: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Le: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1372,15 +1262,13 @@ namespace Lemoine.Cnc
         result = x1 <= y1;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Le: " +
-                         "exception {0} for x={0} y={1}",
-                         ex, x, y);
+        log.Error ($"Le: exception for x={x} y={y}", ex);
         error = true;
         throw;
       }
-      log.DebugFormat ("Gt: " +
-                       "({0}<={1})={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Gt: ({x}<={y})={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1438,8 +1326,9 @@ namespace Lemoine.Cnc
     public object All (string param)
     {
       if (0 == m_stack.Count) {
-        log.DebugFormat ("All: " +
-                         "no element, return an exception");
+        if (log.IsDebugEnabled) {
+          log.Debug ("All: no element, return an exception");
+        }
         throw new Exception ("All: 0 elements");
       }
 
@@ -1464,9 +1353,9 @@ namespace Lemoine.Cnc
       }
 
       bool result = !isFalse;
-      log.DebugFormat ("All: " +
-                       "{0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"All: {result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1481,8 +1370,9 @@ namespace Lemoine.Cnc
     public object None (string param)
     {
       if (0 == m_stack.Count) {
-        log.DebugFormat ("None: " +
-                         "no element, return an exception");
+        if (log.IsDebugEnabled) {
+          log.Debug ("None: no element, return an exception");
+        }
         throw new Exception ("None: 0 elements");
       }
 
@@ -1507,9 +1397,9 @@ namespace Lemoine.Cnc
       }
 
       bool result = !isTrue;
-      log.DebugFormat ("None: " +
-                       "{0}",
-                       result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"None: {result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1523,8 +1413,7 @@ namespace Lemoine.Cnc
     public object And (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("And: " +
-                         "not enough elements in the stack");
+        log.Error ("And: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1546,9 +1435,9 @@ namespace Lemoine.Cnc
         error = true;
         throw;
       }
-      log.DebugFormat ("And: " +
-                       "{0}&&{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"And: {x}&&{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1562,8 +1451,7 @@ namespace Lemoine.Cnc
     public object Or (string param)
     {
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Or: " +
-                         "not enough elements in the stack");
+        log.Error ("Or: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1585,9 +1473,9 @@ namespace Lemoine.Cnc
         error = true;
         throw;
       }
-      log.DebugFormat ("Or: " +
-                       "{0}||{1}={2}",
-                       x, y, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Or: {x}||{y}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1601,8 +1489,7 @@ namespace Lemoine.Cnc
     public object Negation (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("Negation: " +
-                         "not enough elements in the stack");
+        log.Error ("Negation: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1611,9 +1498,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Negation: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Negation: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1625,9 +1510,9 @@ namespace Lemoine.Cnc
         error = true;
         throw;
       }
-      log.DebugFormat ("Negation: " +
-                       "!{0}={1}",
-                       x, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Negation: !{x}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1642,8 +1527,7 @@ namespace Lemoine.Cnc
     public object In (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("In: " +
-                         "not enough elements in the stack");
+        log.Error ("In: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1653,9 +1537,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("In: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"In: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1663,24 +1545,22 @@ namespace Lemoine.Cnc
         string[] elements = param.Split (param[0]);
         for (int i = 1; i < elements.Length; ++i) {
           if ((null != x) && elements[i].Equals (x.ToString ())) {
-            log.DebugFormat ("In: " +
-                             "{0} found in the list of elements",
-                             x);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"In: {x} found in the list of elements");
+            }
             result = true;
             break;
           }
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("In: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"In: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("In: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"In: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1697,8 +1577,7 @@ namespace Lemoine.Cnc
     public object InOnly (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("InOnly: " +
-                         "not enough elements in the stack");
+        log.Error ("InOnly: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1707,9 +1586,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("InOnly: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"InOnly: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1717,24 +1594,22 @@ namespace Lemoine.Cnc
         string[] elements = param.Split (param[0]);
         for (int i = 1; i < elements.Length; ++i) {
           if ((null != x) && elements[i].Equals (x.ToString ())) {
-            log.DebugFormat ("InOnly: " +
-                             "{0} found in the list of elements",
-                             x);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"InOnly: {x} found in the list of elements");
+            }
             m_stack.Push (true);
             return true;
           }
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("InOnly: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"InOnly: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("InOnly: " +
-                       "{0} not in {1}",
-                       x, param);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"InOnly: {x} not in {param}");
+      }
       throw new Exception ("InOnly: not found");
     }
     #endregion // Boolean operations
@@ -1810,9 +1685,9 @@ namespace Lemoine.Cnc
     /// <returns></returns>
     public bool InList (string param)
     {
-      log.DebugFormat ("InList: " +
-                       "param={0}",
-                       param);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"InList: param={param}");
+      }
       if (m_stack.Count < 2) {
         log.Error ($"InList: not enough elements in the stack");
         error = true;
@@ -1872,8 +1747,7 @@ namespace Lemoine.Cnc
     public object TrimStart (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("TrimStart: " +
-                         "not enough elements in the stack");
+        log.Error ("TrimStart: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1883,9 +1757,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimStart: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"TrimStart: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1893,15 +1765,13 @@ namespace Lemoine.Cnc
         result = x.ToString ().TrimStart (param.ToCharArray ());
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimStart: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"TrimStart: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("TrimStart: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"TrimStart: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1916,8 +1786,7 @@ namespace Lemoine.Cnc
     public object TrimEnd (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("TrimEnd: " +
-                         "not enough elements in the stack");
+        log.Error ("TrimEnd: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1927,9 +1796,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimEnd: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"TrimEnd: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1937,15 +1804,13 @@ namespace Lemoine.Cnc
         result = x.ToString ().TrimEnd (param.ToCharArray ());
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimEnd: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"TrimEnd: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("TrimEnd: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"TrimEnd: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -1961,8 +1826,7 @@ namespace Lemoine.Cnc
     public object TrimFromChar (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("TrimFromChar: " +
-                         "not enough elements in the stack");
+        log.Error ("TrimFromChar: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -1972,9 +1836,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimFromChar: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"TrimFromChar: {ex} in Pop");
         error = true;
         throw;
       }
@@ -1982,15 +1844,13 @@ namespace Lemoine.Cnc
         result = x.ToString ().Split (param.ToCharArray ())[0];
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimFromChar: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"TrimFromChar: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("TrimFromChar: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"TrimFromChar: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -2006,8 +1866,7 @@ namespace Lemoine.Cnc
     public object TrimStartToChar (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("TrimStartToChar: " +
-                         "not enough elements in the stack");
+        log.Error ("TrimStartToChar: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2017,9 +1876,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimStartToChar: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"TrimStartToChar: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2034,15 +1891,13 @@ namespace Lemoine.Cnc
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("TrimStartToChar: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"TrimStartToChar: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("TrimStartToChar: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"TrimStartToChar: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -2057,8 +1912,7 @@ namespace Lemoine.Cnc
     public object Trim (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("Trim: " +
-                         "not enough elements in the stack");
+        log.Error ("Trim: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2068,9 +1922,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Trim: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Trim: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2078,15 +1930,13 @@ namespace Lemoine.Cnc
         result = x.ToString ().Trim (param.ToCharArray ());
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Trim: " +
-                         "exception {0} for x={1}",
-                         ex, x);
+        log.Error ($"Trim: exception {ex} for x={x}");
         error = true;
         throw;
       }
-      log.DebugFormat ("Trim: " +
-                       "{0} in {1}={2}",
-                       x, param, result);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Trim: {x} in {param}={result}");
+      }
       m_stack.Push (result);
       return result;
     }
@@ -2179,8 +2029,7 @@ namespace Lemoine.Cnc
         log.Debug ($"ElementAt: param={param}");
       }
       if (m_stack.Count < 2) {
-        log.ErrorFormat ("Add: " +
-                         "not enough elements in the stack");
+        log.Error ("Add: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2192,9 +2041,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Add: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"Add: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2231,8 +2078,7 @@ namespace Lemoine.Cnc
     public object ConvertToMillimeters (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("ConvertToMillimeters: " +
-                         "not enough elements in the stack");
+        log.Error ("ConvertToMillimeters: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2241,9 +2087,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("ConvertToMillimeters: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"ConvertToMillimeters: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2278,8 +2122,7 @@ namespace Lemoine.Cnc
     public object ConvertToInches (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("ConvertToInches: " +
-                         "not enough elements in the stack");
+        log.Error ("ConvertToInches: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2288,9 +2131,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("ConvertToInches: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"ConvertToInches: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2325,8 +2166,7 @@ namespace Lemoine.Cnc
     public object GetBit (string param)
     {
       if (m_stack.Count < 1) {
-        log.ErrorFormat ("GetBit: " +
-                         "not enough elements in the stack");
+        log.Error ("GetBit: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2335,9 +2175,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("GetBit: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"GetBit: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2380,8 +2218,7 @@ namespace Lemoine.Cnc
     public object PositionXYZ (string param)
     {
       if (m_stack.Count < 3) {
-        log.ErrorFormat ("PositionXYZ: " +
-                         "not enough elements in the stack");
+        log.Error ("PositionXYZ: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2393,9 +2230,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("PositionXYZ: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"PositionXYZ: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2403,15 +2238,13 @@ namespace Lemoine.Cnc
         position = new Position ((double)x, (double)y, (double)z);
       }
       catch (Exception ex) {
-        log.ErrorFormat ("PositionXYZ: " +
-                         "exception {0} for x={1} y={2} z={3}",
-                         ex, x, y, z);
+        log.Error ($"PositionXYZ: exception {ex} for x={x} y={y} z={z}");
         error = true;
         throw;
       }
-      log.DebugFormat ("PositionXYZ: " +
-                       "got {0}",
-                       position);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"PositionXYZ: got {position}");
+      }
       m_stack.Push (position);
       return position;
     }
@@ -2518,8 +2351,7 @@ namespace Lemoine.Cnc
     public object PositionXYZUVWABC (string param)
     {
       if (m_stack.Count < 6) {
-        log.ErrorFormat ("PositionXYZUVWABC: " +
-                         "not enough elements in the stack");
+        log.Error ("PositionXYZUVWABC: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2537,9 +2369,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("PositionXYZUVWABC: " +
-                         "{0} in Pop",
-                         ex);
+        log.Error ($"PositionXYZUVWABC: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2553,16 +2383,13 @@ namespace Lemoine.Cnc
         position.C = (double)c;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("PositionXYZUVWABC: " +
-                         "exception {0} for x={1} y={2} z={3} " +
-                         "a={4} b={5} c={6}",
-                         ex, x, y, z, a, b, c);
+        log.Error ($"PositionXYZUVWABC: exception {ex} for x={x} y={y} z={z} a={a} b={b} c={c}");
         error = true;
         throw;
       }
-      log.DebugFormat ("PositionXYZUVWABC: " +
-                       "got {0}",
-                       position);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"PositionXYZUVWABC: got {position}");
+      }
       m_stack.Push (position);
       return position;
     }
@@ -2593,7 +2420,7 @@ namespace Lemoine.Cnc
       // The first list is taken
       var listToMerge = m_stack.Pop () as IList;
       if (listToMerge == null) {
-        log.ErrorFormat ("MergeList: {0} is not a list", listToMerge);
+        log.Error ($"MergeList: {listToMerge} is not a list");
         return null;
       }
 
@@ -2607,7 +2434,7 @@ namespace Lemoine.Cnc
           }
         }
         catch (Exception e) {
-          log.ErrorFormat ("Couldn't merge {0} and {1}: {2}", mergedList, listToMerge, e);
+          log.Error ($"Couldn't merge {mergedList} and {listToMerge}: {e}");
           countedElements += " (invalid)";
         }
 
@@ -2616,7 +2443,7 @@ namespace Lemoine.Cnc
         if (m_stack.Count > 0) {
           listToMerge = m_stack.Pop () as IList;
           if (listToMerge == null) {
-            log.ErrorFormat ("MergeList: {0} is not a list", listToMerge);
+            log.Error ($"MergeList: {listToMerge} is not a list");
           }
           else {
             countedElements += "+" + listToMerge.Count;
@@ -2624,8 +2451,7 @@ namespace Lemoine.Cnc
         }
       } while (listToMerge != null);
 
-      log.InfoFormat ("MergeList: returned list has {0} elements ({1})",
-                     mergedList.Count, countedElements);
+      log.Info ($"MergeList: returned list has {mergedList.Count} elements ({countedElements})");
       return mergedList;
     }
 
@@ -2638,7 +2464,7 @@ namespace Lemoine.Cnc
     public object SpeedFromXYZ (string param)
     {
       if (m_stack.Count < 3) {
-        log.ErrorFormat ("SpeedFromXYZ: not enough elements in the stack");
+        log.Error ("SpeedFromXYZ: not enough elements in the stack");
         error = true;
         throw new Exception ("Not enough elements in stack");
       }
@@ -2650,7 +2476,7 @@ namespace Lemoine.Cnc
         x = m_stack.Pop ();
       }
       catch (Exception ex) {
-        log.ErrorFormat ("SpeedFromXYZ: {0} in Pop", ex);
+        log.Error ($"SpeedFromXYZ: {ex} in Pop");
         error = true;
         throw;
       }
@@ -2658,15 +2484,16 @@ namespace Lemoine.Cnc
         speed = Math.Sqrt ((double)x * (double)x + (double)y * (double)y + (double)z * (double)z);
       }
       catch (Exception ex) {
-        log.ErrorFormat ("SpeedFromXYZ: exception {0} for x={1} y={2} z={3}", ex, x, y, z);
+        log.Error ($"SpeedFromXYZ: exception {ex} for x={x} y={y} z={z}");
         error = true;
         throw;
       }
-      log.DebugFormat ("SpeedFromXYZ: got {0}", speed);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"SpeedFromXYZ: got {speed}");
+      }
       m_stack.Push (speed);
       return speed;
     }
     #endregion // Utilities
-    #endregion // Methods
   }
 }

@@ -13,10 +13,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public partial class Fapi
   {
-    #region Members
     // Warning: accessed by different threads (use 'lock')
     readonly IList<CncAlarm> m_alarms = new List<CncAlarm>();
-    #endregion // Members
     
     #region Get methods / Properties
     /// <summary>
@@ -56,7 +54,7 @@ namespace Lemoine.Cnc
       // ->  Information, Debug Message, Request Message, Emergency, Warning, Fatal Error, Hold Message, Custom Message, Log Message (similar to Information)
       // The <TWO DIGITs KEY OF THE SOURCE> is the components or process that has generated the message, see the excel attached for a complete list.
       
-      log.InfoFormat("Fapi.MsgCallback - received alarm '{0}'", code);
+      log.Info ($"Fapi.MsgCallback - received alarm '{code}'");
       
       // Prepare the alarm
       CncAlarm alarm = null;
@@ -67,11 +65,11 @@ namespace Lemoine.Cnc
         // Code
         var alarmNumber = String.Join("", codeSplit[2].Split('_')); // remove all "_"
         if (alarmNumber == "IEX330") {
-          log.WarnFormat("Fapi.MsgCallback - ignored IEX330 alarm '{0}'", code);
+          log.Warn ($"Fapi.MsgCallback - ignored IEX330 alarm '{code}'");
           return; // This is the last comment => not an alarm
         }
         if (alarmNumber.StartsWith("D", StringComparison.InvariantCultureIgnoreCase)) {
-          log.WarnFormat("Fapi.MsgCallback - ignored debug message '{0}'", code);
+          log.Warn ($"Fapi.MsgCallback - ignored debug message '{code}'");
           return; // No debug message
         }
         
@@ -87,7 +85,7 @@ namespace Lemoine.Cnc
           alarmSeverity = GetSeverity(alarmNumber[0]);
           alarmSource = GetSource(alarmNumber.Substring(1, 2));
         } else {
-          log.WarnFormat("Fapi.MsgCallback - cannot parse the alarm number '{0}'", alarmNumber);
+          log.Warn ($"Fapi.MsgCallback - cannot parse the alarm number '{alarmNumber}'");
         }
         
         alarm = new CncAlarm("Fidia (fapi)", alarmSource, alarmNumber);
@@ -105,8 +103,7 @@ namespace Lemoine.Cnc
         
         // Protection if the list is too big
         while (m_alarms.Count > 100) {
-          log.WarnFormat("Fapi.MsgCallback - too many alarms, removed '{0}' occuring at {1}",
-            m_alarms[0].Number, m_alarms[0].Properties["local time"]);
+          log.Warn ($"Fapi.MsgCallback - too many alarms, removed '{m_alarms[0].Number}' occuring at {m_alarms[0].Properties["local time"]}");
           m_alarms.RemoveAt(0);
         }
       }
@@ -144,7 +141,7 @@ namespace Lemoine.Cnc
           result = "log message";
           break;
         default:
-          log.WarnFormat("Fapi.MsgCallback - unknown severity '{0}'", oneDigit);
+          log.Warn ($"Fapi.MsgCallback - unknown severity '{oneDigit}'");
           result = oneDigit + " (unknown)";
           break;
       }
@@ -312,7 +309,7 @@ namespace Lemoine.Cnc
           result = "Client software"; // Not documented but I suppose this is related to us (davy)
           break;
         default:
-          log.WarnFormat("Fapi.MsgCallback - unknown source '{0}'", twoDigits);
+          log.Warn ($"Fapi.MsgCallback - unknown source '{twoDigits}'");
           result = twoDigits + " (unknown)";
           break;
       }

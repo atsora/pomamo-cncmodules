@@ -16,11 +16,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class StackLightCncOperations : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     Model.StackLight? m_stackLight;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Initialized stack light (there was an access to it => initialize it)
     /// </summary>
@@ -173,7 +170,6 @@ namespace Lemoine.Cnc
       }
       set { m_stackLight = (Model.StackLight)value; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -194,7 +190,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -204,7 +199,6 @@ namespace Lemoine.Cnc
       m_stackLight = null;
       return true;
     }
-    #endregion // Methods
   }
 }
 

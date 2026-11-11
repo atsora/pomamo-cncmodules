@@ -33,18 +33,14 @@ namespace Lemoine.Cnc
       POSITIVE
     }
 
-    #region Members
     readonly Tag m_tag;
     readonly Condition m_condition;
     readonly string m_message;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Parameter of the alarm
     /// </summary>
     public string Parameter { get; private set; }
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>
@@ -63,7 +59,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors
 
-    #region Methods
     /// <summary>
     /// Get a cnc alarm if it's been detected as on
     /// </summary>
@@ -95,6 +90,5 @@ namespace Lemoine.Cnc
       alarm.Message = m_message;
       return alarm;
     }
-    #endregion // Methods
   }
 }

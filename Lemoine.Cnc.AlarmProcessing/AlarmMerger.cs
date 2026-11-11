@@ -19,11 +19,8 @@ namespace Lemoine.Cnc
       OP_MESSAGE_TEXT_WITH_MACHINE_ALARM_NUMBER
     }
 
-    #region Members
     IList<MergeTypes> m_merges = new List<MergeTypes> ();
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Type of merges that will be done, all separated with a ","
     /// * OP_MESSAGE_TEXT_WITH_MACHINE_ALARM_NUMBER
@@ -47,7 +44,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>
@@ -102,7 +98,7 @@ namespace Lemoine.Cnc
         }
       }
       catch (Exception e) {
-        log.ErrorFormat ("AlarmProcessing.Process: got exception {0}", e);
+        log.Error ($"AlarmProcessing.Process: got exception {e}");
       }
     }
     #endregion // Public methods
@@ -146,8 +142,7 @@ namespace Lemoine.Cnc
               machineAlarm.Properties["operator message"] = operatorMessage.Number;
             }
 
-            log.InfoFormat ("AlarmMerger.MergeMessageTextWithMachineAlarmNumber: merged {0} in {1}",
-                           operatorMessage, machineAlarm);
+            log.Info ($"AlarmMerger.MergeMessageTextWithMachineAlarmNumber: merged {operatorMessage} in {machineAlarm}");
 
             // The operator message is then removed
             callerList.Remove (operatorMessage);

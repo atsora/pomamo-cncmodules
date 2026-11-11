@@ -17,7 +17,6 @@ namespace Lemoine.Cnc
     static readonly double DEFAULT_MINIMUM_VALID_DURATION = 20.0;
     static readonly double DEFAULT_SHORTEST_RETURNED_ACTIVITY = 2.0;
     
-    #region Members
     TimeSpan m_minimumValidDuration = TimeSpan.FromSeconds (DEFAULT_MINIMUM_VALID_DURATION);
     TimeSpan m_shortestReturnedActivity = TimeSpan.FromSeconds (DEFAULT_SHORTEST_RETURNED_ACTIVITY);
     
@@ -38,9 +37,7 @@ namespace Lemoine.Cnc
     DateTime m_end = DateTime.UtcNow;
     TimeSpan m_activityDuration = TimeSpan.FromTicks (0);
     TimeSpan m_inactivityDuration = TimeSpan.FromTicks (0);
-    #endregion // Members
 
-    #region Getters / Setters    
     /// <summary>
     /// Minimum duration of an activity period in seconds
     /// so that it is taken directly into account
@@ -126,7 +123,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -159,7 +155,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     void Start ()
     {
       m_input = false;
@@ -183,6 +178,5 @@ namespace Lemoine.Cnc
         m_activityDuration = TimeSpan.FromTicks (0);
       }
     }    
-    #endregion // Methods
   }
 }

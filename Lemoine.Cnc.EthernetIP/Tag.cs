@@ -86,7 +86,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors, destructor
 
-    #region Methods
     /// <summary>
     /// Start of a new acquisition. If the value is readable:
     /// * the value is stored
@@ -112,7 +111,7 @@ namespace Lemoine.Cnc
           log.Info ($"Finish: Successfully wrote in tag {m_key}");
         }
         else {
-          log.ErrorFormat ($"Finish: error {m_errorCode} while trying to write in {m_key}");
+          log.Error ($"Finish: error {m_errorCode} while trying to write in {m_key}");
         }
       }
     }
@@ -219,7 +218,7 @@ namespace Lemoine.Cnc
       default:
         // Should not happen (or error in the code)
         Debug.Assert (false);
-        log.FatalFormat ("Get: not supported type {0}", this.Type);
+        log.Fatal ($"Get: not supported type {this.Type}");
         throw new Exception ("EthernetIP: cannot read type '" + Type + "'");
       }
     }
@@ -251,19 +250,19 @@ namespace Lemoine.Cnc
     public void SetValue (int elementNumber, int elementSize, object value)
     {
       if (this.ReadOnce) {
-        log.ErrorFormat ("SetValue: not supported because ReadOnce is set");
+        log.Error ("SetValue: not supported because ReadOnce is set");
         throw new NotSupportedException ("SetValue with ReadOnce");
       }
 
       // Able to write?
       if (m_errorCode != LibPlcTag.StatusCode.STATUS_OK) {
-        log.ErrorFormat ("SetValue: current error code was not ok {0}", m_errorCode);
+        log.Error ($"SetValue: current error code was not ok {m_errorCode}");
         throw new ErrorCodeException (m_errorCode, m_key);
       }
       else {
         m_errorCode = Set (elementNumber * elementSize, value);
         if (m_errorCode != LibPlcTag.StatusCode.STATUS_OK) {
-          log.ErrorFormat ("SetValue: new error code is not ok {0}", m_errorCode);
+          log.Error ($"SetValue: new error code is not ok {m_errorCode}");
           throw new ErrorCodeException (m_errorCode, m_key);
         }
       }
@@ -297,6 +296,5 @@ namespace Lemoine.Cnc
         throw new Exception ("EthernetIP: cannot write type '" + Type + "'");
       }
     }
-    #endregion // Methods
   }
 }

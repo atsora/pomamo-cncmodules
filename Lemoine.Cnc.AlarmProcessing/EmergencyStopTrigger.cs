@@ -25,13 +25,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class EmergencyStopTrigger : BaseCncModule, ICncModule, IDisposable
   {
-    #region Members
     readonly IList<string> m_messageRegex = new List<string> ();
     readonly IList<string> m_numberRegex = new List<string> ();
     bool m_triggerRulesAnalyzed = false;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// True if the emergency stop status must be triggered
     /// </summary>
@@ -54,7 +51,6 @@ namespace Lemoine.Cnc
     /// The right part of the first ":" being a regex used to analyze alarm numbers or messages
     /// </summary>
     public string TriggerFilePath { get; set; }
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>
@@ -97,7 +93,7 @@ namespace Lemoine.Cnc
             }
           }
           catch (Exception e) {
-            log.ErrorFormat ("Couldn't analyze the trigger rules in file {0}: {1}", TriggerFilePath, e);
+            log.Error ($"Couldn't analyze the trigger rules in file {TriggerFilePath}: {e}");
             return false;
           }
         }
@@ -106,7 +102,7 @@ namespace Lemoine.Cnc
             AnalyzeTriggerRules (TriggerRules.Split (new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
           }
           catch (Exception e) {
-            log.ErrorFormat ("Couldn't analyze the trigger rules in {0}: {1}", TriggerRules, e);
+            log.Error ($"Couldn't analyze the trigger rules in {TriggerRules}: {e}");
             return false;
           }
         }
@@ -164,7 +160,7 @@ namespace Lemoine.Cnc
           }
         }
         else if (!line.StartsWith ("#")) {
-          log.WarnFormat ("Cannot process line {0} in the trigger file {1}", line, TriggerFilePath);
+          log.Warn ($"Cannot process line {line} in the trigger file {TriggerFilePath}");
         }
       }
 
@@ -178,8 +174,7 @@ namespace Lemoine.Cnc
         string number = alarm.Number;
         foreach (var strRegex in m_numberRegex) {
           if (Regex.IsMatch(number, strRegex)) {
-            log.InfoFormat ("Alarm {0} ({1}) matches regex 'number:{2}' => emergency status triggered",
-              alarm.Number, alarm.Message, strRegex);
+            log.Info ($"Alarm {alarm.Number} ({alarm.Message}) matches regex 'number:{strRegex}' => emergency status triggered");
             return true;
           }
         }
@@ -190,8 +185,7 @@ namespace Lemoine.Cnc
         string message = alarm.Message;
         foreach (var strRegex in m_messageRegex) {
           if (Regex.IsMatch (message, strRegex, RegexOptions.IgnoreCase)) {
-            log.InfoFormat ("Alarm {0} ({1}) matches regex 'message:{2}' => emergency status triggered",
-              alarm.Number, alarm.Message, strRegex);
+            log.Info ($"Alarm {alarm.Number} ({alarm.Message}) matches regex 'message:{strRegex}' => emergency status triggered");
             return true;
           }
         }

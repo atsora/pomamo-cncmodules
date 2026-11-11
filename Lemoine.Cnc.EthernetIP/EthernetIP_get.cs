@@ -15,9 +15,7 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed partial class EthernetIP
   {
-    #region Members
     AlarmReader m_alarmReader = null;
-    #endregion Members
 
     /// <summary>
     /// Get a string (old method, not working any more with the latest plctag library at Paragon Metals)
@@ -443,8 +441,7 @@ namespace Lemoine.Cnc
     {
       int elementSize = GetElementSize<T> ();
       if (log.IsDebugEnabled) {
-        log.DebugFormat ("GetValue: got elementSize={0} for type {1} tag {2}",
-          elementSize, typeof (T), param);
+        log.Debug ($"GetValue: got elementSize={elementSize} for type {typeof (T)} tag {param}");
       }
       return GetValue<T> (param, elementSize, null);
     }
@@ -453,8 +450,7 @@ namespace Lemoine.Cnc
     {
       int elementSize = GetElementSize<T> ();
       if (log.IsDebugEnabled) {
-        log.DebugFormat ("GetValue: got elementSize={0} for type {1} tag {2}",
-          elementSize, typeof (T), param);
+        log.Debug ($"GetValue: got elementSize={elementSize} for type {typeof (T)} tag {param}");
       }
       return GetValue<T> (param, elementSize, once);
     }

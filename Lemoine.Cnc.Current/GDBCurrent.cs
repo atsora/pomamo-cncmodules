@@ -18,7 +18,6 @@ namespace Lemoine.Cnc
     static readonly TimeSpan FREQUENCY_DEFAULT = TimeSpan.FromSeconds (4);
     static readonly string FREQUENCY_KEY = "Cnc.GDBCurrent.Frequency";
 
-    #region Members
     bool m_disposed = false;
     int m_machineId = 0;
     int m_machineModuleId = 0;
@@ -29,9 +28,7 @@ namespace Lemoine.Cnc
 
     DateTime m_last = DateTime.UtcNow.Subtract (TimeSpan.FromMinutes (1));
     TimeSpan m_frequency = FREQUENCY_DEFAULT;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Session
     /// </summary>
@@ -75,7 +72,6 @@ namespace Lemoine.Cnc
         }
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -84,7 +80,6 @@ namespace Lemoine.Cnc
     public GDBCurrent () : base ("Lemoine.Cnc.Out.GDBCurrent") { }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -101,21 +96,15 @@ namespace Lemoine.Cnc
       Debug.Assert (m_last <= DateTime.UtcNow);
       TimeSpan lastAge = DateTime.UtcNow.Subtract (m_last);
       if (lastAge < m_frequency) {
-        log.DebugFormat ("Start: " +
-                         "last execution was done {0} ago, " +
-                         "less than frequency {1} " +
-                         "=> skip the process",
-                         lastAge,
-                         m_frequency);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Start: last execution was done {lastAge} ago, less than frequency {m_frequency} => skip the process");
+        }
         return false;
       }
       else {
-        log.DebugFormat ("Start: " +
-                         "last execution {0} is old enough " +
-                         "compare to frequency {1} " +
-                         "=> process",
-                         m_last,
-                         m_frequency);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Start: last execution {m_last} is old enough compare to frequency {m_frequency} => process");
+        }
       }
 
       // Initialize m_machine and m_moduleMachine
@@ -172,7 +161,6 @@ namespace Lemoine.Cnc
         log = LogManager.GetLogger ($"Lemoine.Cnc.Out.GDBCurrent.{this.CncAcquisitionId}.{m_machineId}");
       }
     }
-    #endregion // Methods
 
     #region IDisposable implementation
     void Dispose (bool disposing) {

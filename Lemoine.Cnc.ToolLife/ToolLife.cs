@@ -239,7 +239,7 @@ namespace Lemoine.Cnc
           m_currentMachineObservationState = oss.MachineObservationState;
         }
         else {
-          log.WarnFormat ("UpdateCurrentMOS: not defined for machine module {0}", machineModule);
+          log.Warn ($"UpdateCurrentMOS: not defined for machine module {machineModule}");
         }
       }
     }
@@ -265,7 +265,7 @@ namespace Lemoine.Cnc
         return;
       }
       SetActive ();
-      log.InfoFormat ("ProcessData: about to process {0} tool positions", data.ToolNumber);
+      log.Info ($"ProcessData: about to process {data.ToolNumber} tool positions");
 
       LoadInitialData ();
       m_newEvents.Clear ();
@@ -280,13 +280,13 @@ namespace Lemoine.Cnc
             .FindByIdWithMonitoredMachine (m_machineModuleId);
           var acquisitionState = ModelDAOHelper.DAOFactory.AcquisitionStateDAO.GetAcquisitionState (machineModule, AcquisitionStateKey.Tools);
           if (acquisitionState == null) {
-            log.InfoFormat ("ProcessData: no existing data for machine module {0} in the database => no comparison", m_machineModuleId);
+            log.Info ($"ProcessData: no existing data for machine module {m_machineModuleId} in the database => no comparison");
             m_previousStateOk = false;
           }
           else {
             m_previousDateTime = acquisitionState.DateTime;
             if (m_currentDateTime.Subtract (m_previousDateTime) > m_obsoleteDuration) {
-              log.InfoFormat ("ProcessData: existing data for machine module {0} in the database is obsolete => no comparison", m_machineModuleId);
+              log.Info ($"ProcessData: existing data for machine module {m_machineModuleId} in the database is obsolete => no comparison");
               m_previousStateOk = false;
             }
             else {
@@ -386,7 +386,7 @@ namespace Lemoine.Cnc
 
       // Commit new events
       if (m_newEvents.Count > 0) {
-        log.InfoFormat ("CommitNewEvents: about to commit {0} new tool life event(s)", m_newEvents.Count);
+        log.Info ($"CommitNewEvents: about to commit {m_newEvents.Count} new tool life event(s)");
         using (IDAOSession session = ModelDAOHelper.DAOFactory.OpenSession ()) {
           using (IDAOTransaction transaction = session.BeginTransaction ("CreateNewToolEvent")) {
             foreach (var newEvent in m_newEvents) {
@@ -808,7 +808,7 @@ namespace Lemoine.Cnc
     {
       string toolId = (position != null ? position.ToolId : (dataItem != null ? dataItem.ToolId : "")) ?? "";
       if (!m_antiDuplicate.IsAllowed (toolId, type)) {
-        log.WarnFormat ("ToolLife.CreateNewToolEvent: storing event of type {0} for tool {1} is not allowed", type, toolId);
+        log.Warn ($"ToolLife.CreateNewToolEvent: storing event of type {type} for tool {toolId} is not allowed");
         return;
       }
 
@@ -824,8 +824,7 @@ namespace Lemoine.Cnc
       }
 
       if (config != null) {
-        log.InfoFormat ("CreateNewToolEvent: new event processed '{0}' " +
-                       "for {1}, machine module {2}", message, dataItem, machineModule.Id);
+        log.Info ($"CreateNewToolEvent: new event processed '{message}' for {dataItem}, machine module {machineModule.Id}");
 
         // Creation of the event
         IEventToolLife etl = ModelDAOHelper.ModelFactory.CreateEventToolLife (
@@ -840,8 +839,7 @@ namespace Lemoine.Cnc
         m_newEvents.Add (etl);
       }
       else {
-        log.InfoFormat ("CreateNewToolEvent: new event NOT stored '{0}' " +
-                       "for {1}, machine module {2}", message, dataItem, machineModule.Id);
+        log.Info ($"CreateNewToolEvent: new event NOT stored '{message}' for {dataItem}, machine module {machineModule.Id}");
       }
     }
 

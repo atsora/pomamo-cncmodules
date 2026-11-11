@@ -13,12 +13,9 @@ namespace Lemoine.Cnc
   /// </summary>
   public class AntiDuplicate
   {
-    #region Members
     IDictionary<string, IList<EventToolLifeType>> m_previousEvents;
     IDictionary<string, IList<EventToolLifeType>> m_currentEvents;
-    #endregion // Members
 
-    #region Methods
     /// <summary>
     /// Return true if the event can be stored in the database
     /// </summary>
@@ -54,6 +51,5 @@ namespace Lemoine.Cnc
       m_previousEvents = m_currentEvents;
       m_currentEvents = null;
     }
-    #endregion // Methods
   }
 }

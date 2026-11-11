@@ -14,18 +14,17 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class AlarmFromArrays : BaseCncModule, ICncModule, IDisposable
   {
-    #region Members
     IList<CncAlarm> m_alarms = new List<CncAlarm> ();
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Alarms
     /// </summary>
     public IList<CncAlarm> Alarms {
       get
       {
-        log.DebugFormat ("Alarms.get: {0} elements", m_alarms.Count);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Alarms.get: {m_alarms.Count} elements");
+        }
         return m_alarms;
       }
       set { m_alarms = value; }
@@ -57,7 +56,6 @@ namespace Lemoine.Cnc
     /// Pending message array
     /// </summary>
     public string[] MessageArray { get; set; }
-    #endregion // Getters / Setters
 
     #region Constructors
     /// <summary>
@@ -118,17 +116,23 @@ namespace Lemoine.Cnc
     {
       string prefix = (null == param) ? "" : param;
       int n = (int)data;
-      log.DebugFormat ("AddInt32: data is {0}", n);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"AddInt32: data is {n}");
+      }
       var bitArray = new BitArray (new int[] { n });
       for (int i = 0; i < bitArray.Count; ++i) {
         if (bitArray[i]) {
-          log.DebugFormat ("AddInt32: item {0} is on in {1}", i, n);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"AddInt32: item {i} is on in {n}");
+          }
           var alarm = new CncAlarm (this.CncInfo, this.AlarmType, prefix + i.ToString ());
           alarm.CncSubInfo = this.CncSubInfo;
           if ((null != this.MessageArray) && (i < this.MessageArray.Length)) {
             var message = this.MessageArray[i];
             if (null != message) {
-              log.DebugFormat ("AddIn32: associate message {0} to {1}", message, i);
+              if (log.IsDebugEnabled) {
+                log.Debug ($"AddIn32: associate message {message} to {i}");
+              }
               alarm.Message = this.MessageArray[i];
             }
           }

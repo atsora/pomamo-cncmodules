@@ -13,24 +13,19 @@ namespace Lemoine.Cnc
   /// </summary>
   public class ValueStorage
   {
-    #region Members
     bool m_cacheReady = false;
     readonly IDictionary<string, string> m_cache = new Dictionary<string, string>();
     bool m_valuesReady = false;
     readonly IDictionary<string, string> m_values = new Dictionary<string, string>();
-    #endregion // Members
 
     static readonly ILog log = LogManager.GetLogger("Lemoine.Cnc.In.Fapi");
     
-    #region Getters / Setters
     /// <summary>
     /// True if a new list of keys needs to be computed
     /// Will be set to false after having called "GetKeysToRead"
     /// </summary>
     public bool KeysChanged { get; private set; }
-    #endregion // Getters / Setters
 
-    #region Methods
     /// <summary>
     /// Specify if values can be read
     /// </summary>
@@ -56,7 +51,7 @@ namespace Lemoine.Cnc
       if (isCache) {
         // Don't store it if the non-cached list already contains the key
         if (m_values.ContainsKey(key)) {
-          log.WarnFormat("ValueStorage.StoreKey - key '{0}' already in the non-cached list", key);
+          log.Warn ($"ValueStorage.StoreKey - key '{key}' already in the non-cached list");
         } else if (!m_cache.ContainsKey(key)) {
           m_cache[key] = null;
           m_cacheReady = false;
@@ -66,7 +61,7 @@ namespace Lemoine.Cnc
         // If the key is already in the cached list => remove it
         if (m_cache.ContainsKey(key)) {
           m_cache.Remove(key);
-          log.WarnFormat("ValueStorage.StoreKey - removed the key '{0}' from the cached list before adding it in the non-cached list", key);
+          log.Warn ($"ValueStorage.StoreKey - removed the key '{key}' from the cached list before adding it in the non-cached list");
         }
         
         if (!m_values.ContainsKey(key)) {
@@ -88,17 +83,17 @@ namespace Lemoine.Cnc
       bool found = false;
       if (m_cache.ContainsKey(key)) {
         m_cache[key] = value;
-        log.InfoFormat("ValueStorage.StoreValue - stored the cached value {0} for the key {1}", value, key);
+        log.Info ($"ValueStorage.StoreValue - stored the cached value {value} for the key {key}");
         found = true;
       }
       if (m_values.ContainsKey(key)) {
         m_values[key] = value;
-        log.InfoFormat("ValueStorage.StoreValue - stored the value {0} for the key {1}", value, key);
+        log.Info ($"ValueStorage.StoreValue - stored the value {value} for the key {key}");
         found = true;
       }
       
       if (!found)
-        log.ErrorFormat("ValueStorage.StoreValue - cannot store a value for the key '{0}': not prepared in any list", key);
+        log.Error ($"ValueStorage.StoreValue - cannot store a value for the key '{key}': not prepared in any list");
     }
     
     /// <summary>
@@ -149,6 +144,5 @@ namespace Lemoine.Cnc
       
       return keys;
     }
-    #endregion // Methods
   }
 }

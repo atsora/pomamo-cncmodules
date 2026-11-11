@@ -15,11 +15,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public partial class GDBCurrent
   {
-    #region Members
     ISet<string> m_stoppedCncValues = new HashSet<string> ();
-    #endregion // Members
 
-    #region Methods
     /// <summary>
     /// Set a Cnc value
     /// </summary>
@@ -33,8 +30,7 @@ namespace Lemoine.Cnc
       // - Set the Cnc values
       Debug.Assert (null != m_machineModule);
       if (null == m_machineModule) {
-        log.ErrorFormat ("SetCncValue: " +
-                         "unknown machine module");
+        log.Error ("SetCncValue: unknown machine module");
         throw new Exception ("Unknown machine module");
       }
 
@@ -42,9 +38,7 @@ namespace Lemoine.Cnc
         using (var transaction = this.Session.BeginTransaction ("Cnc.Current.SetCncValue")) {
           IField field = ModelDAOHelper.DAOFactory.FieldDAO.FindByCode (param);
           if (null == field) {
-            log.ErrorFormat ("SetCncValue: " +
-                             "unknown field code {0}",
-                             param);
+            log.Error ($"SetCncValue: unknown field code {param}");
             transaction.Commit ();
             throw new ArgumentException ("param does not correspond to any field code");
           }
@@ -53,8 +47,9 @@ namespace Lemoine.Cnc
             ModelDAOHelper.DAOFactory.CurrentCncValueDAO
             .Find (m_machineModule, field);
           if (null == currentCncValue) {
-            log.DebugFormat ("SetCncValue: " +
-                             "create a new CurrentCncValue");
+            if (log.IsDebugEnabled) {
+              log.Debug ("SetCncValue: create a new CurrentCncValue");
+            }
             currentCncValue = ModelDAOHelper.ModelFactory.CreateCurrentCncValue (m_machineModule, field);
           }
           currentCncValue.DateTime = DateTime.UtcNow;
@@ -67,9 +62,7 @@ namespace Lemoine.Cnc
         throw;
       }
       catch (Exception ex) {
-        log.ErrorFormat ("SetCncValue: " +
-                         "exception {0}",
-                         ex);
+        log.Error ($"SetCncValue: exception {ex}");
         CloseSession ();
         throw;
       }
@@ -85,8 +78,7 @@ namespace Lemoine.Cnc
       if ((bool)v) {
         Debug.Assert (null != m_machineModule);
         if (null == m_machineModule) {
-          log.ErrorFormat ("StopCncValue: " +
-                           "unknown machine module");
+          log.Error ("StopCncValue: unknown machine module");
           throw new Exception ("Unknown machine module");
         }
 
@@ -102,9 +94,7 @@ namespace Lemoine.Cnc
                 ModelDAOHelper.DAOFactory.FieldDAO
                 .FindByCode (fieldKey);
               if (null == field) {
-                log.WarnFormat ("StopCncValue: " +
-                                "unknown field code {0}",
-                                fieldKey);
+                log.Warn ($"StopCncValue: unknown field code {fieldKey}");
                 transaction.Commit ();
                 continue;
               }
@@ -113,18 +103,16 @@ namespace Lemoine.Cnc
                 ModelDAOHelper.DAOFactory.CurrentCncValueDAO
                 .Find (m_machineModule, field);
               if (null != currentCncValue) {
-                log.DebugFormat ("StopCncValue: " +
-                                 "make transient cnc value of field code {0}",
-                                 fieldKey);
+                if (log.IsDebugEnabled) {
+                  log.Debug ($"StopCncValue: make transient cnc value of field code {fieldKey}");
+                }
                 ModelDAOHelper.DAOFactory.CurrentCncValueDAO.MakeTransient (currentCncValue);
               }
               transaction.Commit ();
             }
           }
           catch (Exception ex) {
-            log.ErrorFormat ("StopCncValue: " +
-                             "exception {0}",
-                             ex);
+            log.Error ($"StopCncValue: exception {ex}");
             CloseSession ();
             throw;
           }
@@ -145,6 +133,5 @@ namespace Lemoine.Cnc
     {
       StopCncValue (param, !((bool)v));
     }
-    #endregion // Methods
   }
 }

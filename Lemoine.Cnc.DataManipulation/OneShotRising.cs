@@ -18,14 +18,11 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class OneShotRising : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_validated = false;
     bool? m_in = null;
     bool? m_storageBit = null;
     bool m_outputBit = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Input bit
     /// </summary>
@@ -62,7 +59,6 @@ namespace Lemoine.Cnc
         return m_storageBit;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -83,7 +79,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -116,6 +111,5 @@ namespace Lemoine.Cnc
       m_storageBit = m_in;
       m_validated = true;
     }
-    #endregion // Methods
   }
 }

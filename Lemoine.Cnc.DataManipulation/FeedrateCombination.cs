@@ -14,7 +14,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class FeedrateCombination : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     double? m_feedrate = null; // Not set
     double? m_computedFeedrate = null; // Not set
     bool m_activeProgrammedFeedrate = false;
@@ -22,9 +21,7 @@ namespace Lemoine.Cnc
     double? m_feedrateOverride = null; // Not set
     bool m_isComputed = false;
     bool m_isFromProgrammed = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Feedrate
     /// </summary>
@@ -57,8 +54,7 @@ namespace Lemoine.Cnc
     {
       get {
         if (!m_computedFeedrate.HasValue) {
-          log.ErrorFormat ("ComputedFeedrate.get: " +
-                           "the computed feedrate is unknown");
+          log.Error ("ComputedFeedrate.get: the computed feedrate is unknown");
           throw new Exception ("Unknown computed feedrate");
         }
         else {
@@ -132,7 +128,6 @@ namespace Lemoine.Cnc
         m_feedrateOverride = value;
       }
     }
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -153,7 +148,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the internal value
     /// </summary>
@@ -202,7 +196,9 @@ namespace Lemoine.Cnc
         return fromProgrammed;
       }
 
-      log.DebugFormat ("GetFeedrate: no feedrate could be determined");
+      if (log.IsDebugEnabled) {
+        log.Debug ("GetFeedrate: no feedrate could be determined");
+      }
       throw new Exception ("No feedrate");
     }
 
@@ -239,6 +235,5 @@ namespace Lemoine.Cnc
         throw new Exception ("Not from programmed feedrate");
       }
     }
-    #endregion
   }
 }

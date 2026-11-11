@@ -32,7 +32,6 @@ namespace Lemoine.Cnc
     readonly CncAlarmBuilder m_cncAlarmBuilder = new CncAlarmBuilder ();
     readonly ToolLifeBuilder m_toolLifeBuilder = new ToolLifeBuilder ();
 
-    #region Getters / Setters
     /// <summary>
     /// Host name or IP
     /// </summary>
@@ -68,7 +67,6 @@ namespace Lemoine.Cnc
     /// Reset the TCP Client each iteration
     /// </summary>
     public bool ResetTcpClient { get; set; } = false;
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -1022,10 +1020,10 @@ namespace Lemoine.Cnc
             var parts = fileContent["C" + macroName];
             double value = 0;
             if (parts.Count == 0 || string.IsNullOrEmpty (parts[0])) {
-              log.WarnFormat ("Macro {0} is empty", "C" + macroName);
+              log.Warn ($"Macro {"C" + macroName} is empty");
             }
             else if (!double.TryParse (parts[0], out value)) {
-              log.WarnFormat ("Value {0} of macro {1} cannot be parsed as a double", parts[0], "C" + macroName);
+              log.Warn ($"Value {parts[0]} of macro {"C" + macroName} cannot be parsed as a double");
             }
             else {
               result[macroName] = value;

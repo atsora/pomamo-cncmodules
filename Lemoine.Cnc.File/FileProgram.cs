@@ -23,7 +23,6 @@ namespace Lemoine.Cnc
     static readonly string DEFAULT_SHARED_FOLDER_DOMAIN = "GLOBAL";
     static readonly string DEFAULT_COMMENT_SEARCH_STRING = "(POMAMO PART=";
 
-    #region Members
     readonly Stack m_stack = new Stack ();
 
     string m_currentProgramNumber = null;
@@ -38,10 +37,6 @@ namespace Lemoine.Cnc
     bool m_sharedProgramFolderLoginDone = false;
 
     Dictionary<string, string> m_subprogramList = new Dictionary<string, string> ();
-
-    #endregion
-
-    #region Getters / Setters    
 
     /// <summary>
     /// string to identify part comment in program content
@@ -102,8 +97,6 @@ namespace Lemoine.Cnc
     /// </summary>
     public string ForceFTPProgramContentRead { get; set; }
 
-    #endregion
-
     #region Constructors / Destructor / ToString methods
     /// <summary>
     /// Description of the constructor
@@ -123,7 +116,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -242,7 +234,9 @@ namespace Lemoine.Cnc
       else {
         commentSearchString = DEFAULT_COMMENT_SEARCH_STRING;
       }
-      log.DebugFormat ("GetCommentFromFTPFile: file: {0} searchString: {1}", programFilePath, commentSearchString);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetCommentFromFTPFile: file: {programFilePath} searchString: {commentSearchString}");
+      }
 
       var request = new System.Net.WebClient ();
       request.Credentials = new NetworkCredential (userName, password);
@@ -251,28 +245,38 @@ namespace Lemoine.Cnc
         log.Debug ($"GetCommentFromFTPFile: DownloadData");
         byte[] newFileData = request.DownloadData (programFilePath);
         fileString = System.Text.Encoding.UTF8.GetString (newFileData);
-        log.DebugFormat ("GetCommentFromFTPFile: get string, length={0}", fileString.Length);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetCommentFromFTPFile: get string, length={fileString.Length}");
+        }
 
         var parts = fileString.Split ('\n');
-        log.DebugFormat ("GetCommentFromFTPFile: convert result to String list, length={0}", parts.Length);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetCommentFromFTPFile: convert result to String list, length={parts.Length}");
+        }
         for (int i = 0; i < parts.Length; i++) {
           if (parts[i].IndexOf (commentSearchString, 0) != -1) {
-            log.DebugFormat ("GetCommentFromFTPFile: line found: {0}", parts[i]);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"GetCommentFromFTPFile: line found: {parts[i]}");
+            }
             comment = parts[i];
             commentFound = true;
             break;
           }
         }
         if (!commentFound) {
-          log.DebugFormat ("GetCommentFromFTPFile: no comment line found in: {0}", programFilePath);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetCommentFromFTPFile: no comment line found in: {programFilePath}");
+          }
         }
         else {
-          log.DebugFormat ("GetCommentFromFTPFile: comment: {0}", comment);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetCommentFromFTPFile: comment: {comment}");
+          }
         }
         request.Dispose ();
       }
       catch (WebException e) {
-        log.ErrorFormat ("GetCommentFromFTPFile: failed to read file: {0}, {1}", programFilePath, e);
+        log.Error ($"GetCommentFromFTPFile: failed to read file: {programFilePath}, {e}");
         return null;
       }
       return comment;
@@ -301,7 +305,9 @@ namespace Lemoine.Cnc
       bool subNameFound = false;
       subProgramName = null;
       subComment = null;
-      log.DebugFormat ("GetCommentFromNetworkShareFile: file: {0}", programFileName);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetCommentFromNetworkShareFile: file: {programFileName}");
+      }
 
       try {
         var filePath = Path.Combine (SharedProgramFolder, programFileName);
@@ -310,10 +316,14 @@ namespace Lemoine.Cnc
           m_unc = new UNCAccess ();
           int uncResult = m_unc.Login (SharedProgramFolder, SharedProgramFolderUser, SharedProgramFolderDomain, SharedProgramFolderPassword);
           m_sharedProgramFolderLoginDone = (0 == uncResult);
-          log.DebugFormat ("GetCommentFromNetworkShareFile: UNC login to {0}, result={1}", SharedProgramFolder, uncResult);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetCommentFromNetworkShareFile: UNC login to {SharedProgramFolder}, result={uncResult}");
+          }
         }
 
-        log.DebugFormat ("GetCommentFromNetworkShareFile: filePath: {0}", filePath);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetCommentFromNetworkShareFile: filePath: {filePath}");
+        }
         bool firstLineRead = false;
         using (StreamReader reader = new StreamReader (new System.IO.FileStream (filePath, FileMode.Open, FileAccess.Read))) {
           while (!commentFound && !reader.EndOfStream) {
@@ -322,7 +332,9 @@ namespace Lemoine.Cnc
             if (!firstLineRead) {
               if (5 <= line.Length) {
                 subProgramName = line.Substring (0, 5);
-                log.DebugFormat ("GetCommentFromNetworkShareFile: subProgramName found: {0}", subProgramName);
+                if (log.IsDebugEnabled) {
+                  log.Debug ($"GetCommentFromNetworkShareFile: subProgramName found: {subProgramName}");
+                }
                 subNameFound = true;
               }
               firstLineRead = true;
@@ -330,7 +342,9 @@ namespace Lemoine.Cnc
             else {
               if (line.IndexOf (searchString, 0) != -1) {
                 subComment = line;
-                log.DebugFormat ("GetCommentFromNetworkShareFile: subComment found: {0}", subComment);
+                if (log.IsDebugEnabled) {
+                  log.Debug ($"GetCommentFromNetworkShareFile: subComment found: {subComment}");
+                }
                 commentFound = true;
               }
             }
@@ -338,12 +352,14 @@ namespace Lemoine.Cnc
         }
 
         if (!commentFound) {
-          log.DebugFormat ("GetCommentFromNetworkShareFile: no comment line found in: {0}", programFileName);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"GetCommentFromNetworkShareFile: no comment line found in: {programFileName}");
+          }
         }
         result = subNameFound && commentFound;
       }
       catch (Exception e) {
-        log.ErrorFormat ("GetCommentFromNetworkShareFile: failed to read file: {0}, {1}", programFileName, e);
+        log.Error ($"GetCommentFromNetworkShareFile: failed to read file: {programFileName}, {e}");
         // reinit login to network share
         m_sharedProgramFolderLoginDone = false;
       }
@@ -478,7 +494,9 @@ namespace Lemoine.Cnc
     /// <param name="fileContent">program full path</param>
     public bool InitSubProgramContentListFromDynamicFileName (IList<String> fileContent)
     {
-      log.DebugFormat ("InitSubProgramContentListFromDynamicFileName:");
+      if (log.IsDebugEnabled) {
+        log.Debug ("InitSubProgramContentListFromDynamicFileName:");
+      }
 
       bool result = false;
       if (null != fileContent) {
@@ -493,7 +511,9 @@ namespace Lemoine.Cnc
             if (match.Success) {
               if (match.Groups["prog"].Success) {
                 subProgramName = 'O' + match.Groups["prog"].Value.PadLeft (4, '0');
-                log.DebugFormat ("InitSubProgramContentListFromDynamicFileName: subName={0}", subProgramName);
+                if (log.IsDebugEnabled) {
+                  log.Debug ($"InitSubProgramContentListFromDynamicFileName: subName={subProgramName}");
+                }
                 // get subprogram index and programname tag from Subprogram 
                 string subProgramComment = null;
                 string subProgramNumber = null;
@@ -513,7 +533,5 @@ namespace Lemoine.Cnc
     }
 
 
-
-    #endregion
   }
 }

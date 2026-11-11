@@ -18,16 +18,13 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class TimerOnDelayWithReset : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_enableIn = true;
     bool m_timerEnable = false;
     DateTime? m_timerEnableDateTime = null;
 
     bool m_enableInSet = false;
     bool m_timerEnableSet = false;
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// Set if the EnableIn property is required at each execution or it can be ommitted
     /// (and its default value true used)
@@ -170,7 +167,6 @@ namespace Lemoine.Cnc
         return m_enableIn && m_timerEnableDateTime.HasValue;
       }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -191,7 +187,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method: reset the different values
     /// </summary>
@@ -218,6 +213,5 @@ namespace Lemoine.Cnc
         this.TimerEnable = false;
       }
     }
-    #endregion // Methods
   }
 }

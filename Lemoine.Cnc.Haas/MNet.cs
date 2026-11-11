@@ -18,7 +18,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public class MNet: Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     string url;
     string query = "m-net?mds,1,";
     
@@ -40,9 +39,7 @@ namespace Lemoine.Cnc
       new Regex ("^MACRO, (\\d+), *([-A-Z0-9.]+)$");
     Regex modeRegex =
       new Regex ("MODE, \\((\\w+)\\)");
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// URL to the Haas CNC
     /// </summary>
@@ -90,7 +87,6 @@ namespace Lemoine.Cnc
         return uri.Host;
       }
     }
-    #endregion
     
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -111,7 +107,6 @@ namespace Lemoine.Cnc
     }
     #endregion
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -140,9 +135,9 @@ namespace Lemoine.Cnc
           request += ",160000000";
         }
       }
-      log.DebugFormat ("Start: " +
-                       "request is {0}",
-                       request);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"Start: request is {request}");
+      }
       
       // 3. Call the built request
       var webClient = new System.Net.WebClient ();
@@ -151,11 +146,7 @@ namespace Lemoine.Cnc
         response = webClient.DownloadString (request);
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Start: " +
-                         "could not get request={0}, " +
-                         "{1} raised",
-                         request,
-                         ex);
+        log.Error ($"Start: could not get request={request}, {ex} raised");
         error = true;
         return false;
       }
@@ -164,51 +155,41 @@ namespace Lemoine.Cnc
       CultureInfo usCultureInfo = new CultureInfo ("en-US");
       foreach (Match match in variableRegex.Matches (response)) {
         string variable = match.Groups [1].Value;
-        log.DebugFormat ("Start: " +
-                         "process variable {0}",
-                         variable);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Start: process variable {variable}");
+        }
         Match valueMatch = valueRegex.Match (response, match.Index + match.Length + 2);
         if (!valueMatch.Success) {
-          log.ErrorFormat ("Start: " +
-                           "there is no item value for variable {0}",
-                           variable);
+          log.Error ($"Start: there is no item value for variable {variable}");
           parseError = true;
         }
         else {
           string variableType = valueMatch.Groups [1].Value;
           string variableValue = valueMatch.Groups [2].Value;
           if (variableType.Equals ("0")) { // System variable
-            log.DebugFormat ("Start: " +
-                             "got system variable {0}={1}",
-                             variable, variableValue);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Start: got system variable {variable}={variableValue}");
+            }
             systemVariableValues [variable] = variableValue;
           }
           else if (variableType.Equals ("1")) { // Macro variable
-            log.DebugFormat ("Start: " +
-                             "got macro variable {0}={1}",
-                             variable, variableValue);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Start: got macro variable {variable}={variableValue}");
+            }
             Match macroValueMatch = macroValueRegex.Match (variableValue);
             if (!macroValueMatch.Success) {
-              log.ErrorFormat ("Start: " +
-                               "macro value syntax {0} is not correct",
-                               variableValue);
+              log.Error ($"Start: macro value syntax {variableValue} is not correct");
               parseError = true;
             }
             else {
               if (!macroValueMatch.Groups [1].Value.Equals (variable)) {
-                log.ErrorFormat ("Start: " +
-                                 "macro variable name changed in value " +
-                                 "from {0} to {1}",
-                                 macroValueMatch.Groups [1].Value,
-                                 variable);
+                log.Error ($"Start: macro variable name changed in value from {macroValueMatch.Groups [1].Value} to {variable}");
                 parseError = true;
               }
               else {
                 string macroStringValue = macroValueMatch.Groups [2].Value;
                 if (macroStringValue.Equals ("UNDEFINED")) {
-                  log.ErrorFormat ("Start: " +
-                                   "macro variable {0} is not defined",
-                                   variable);
+                  log.Error ($"Start: macro variable {variable} is not defined");
                   undefined = true;
                 }
                 else {
@@ -219,11 +200,7 @@ namespace Lemoine.Cnc
                     macroVariableValues [variable] = macroDoubleValue;
                   }
                   catch (Exception ex) {
-                    log.ErrorFormat ("Start: " +
-                                     "macro value {0} is not a double, " +
-                                     "{1} raised",
-                                     macroStringValue,
-                                     ex);
+                    log.Error ($"Start: macro value {macroStringValue} is not a double, {ex} raised");
                     parseError = true;
                   }
                 }
@@ -231,9 +208,7 @@ namespace Lemoine.Cnc
             }
           }
           else { // Unsupported type of variable
-            log.ErrorFormat ("Start: " +
-                             "unsupported type of variable {0}",
-                             variableType);
+            log.Error ($"Start: unsupported type of variable {variableType}");
             parseError = true;
           }
         }
@@ -250,24 +225,19 @@ namespace Lemoine.Cnc
     public double GetMacroVariable (string param)
     {
       if (false == macroVariables.Contains (param)) {
-        log.InfoFormat ("GetMacroVariable: " +
-                        "add macro variable {0} in the list of macro variables",
-                        param);
+        log.Info ($"GetMacroVariable: add macro variable {param} in the list of macro variables");
         macroVariables.Add (param);
         throw new Exception ("Initialization step");
       }
       
       if (false == macroVariableValues.ContainsKey (param)) {
-        log.ErrorFormat ("GetMacroVariable: " +
-                         "macro variable {0} has not been retrieved",
-                         param);
+        log.Error ($"GetMacroVariable: macro variable {param} has not been retrieved");
         throw new Exception ("Macro variable unknown");
       }
       
-      log.DebugFormat ("GetMacroVariable: " +
-                       "{0}={1}",
-                       param,
-                       macroVariableValues [param]);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetMacroVariable: {param}={macroVariableValues [param]}");
+      }
       return (double) macroVariableValues [param];
     }
     
@@ -279,27 +249,21 @@ namespace Lemoine.Cnc
     public string GetSystemVariable (string param)
     {
       if (false == systemVariables.Contains (param)) {
-        log.InfoFormat ("GetSystemVariable: " +
-                        "add system variable {0} in the list of system variables",
-                        param);
+        log.Info ($"GetSystemVariable: add system variable {param} in the list of system variables");
         systemVariables.Add (param);
         throw new Exception ("Initialization step");
       }
       
       if (false == systemVariableValues.ContainsKey (param)) {
-        log.ErrorFormat ("GetSystemVariable: " +
-                         "system variable {0} has not been retrieved",
-                         param);
+        log.Error ($"GetSystemVariable: system variable {param} has not been retrieved");
         throw new Exception ("System variable unknown");
       }
       
-      log.DebugFormat ("GetSystemVariable: " +
-                       "{0}={1}",
-                       param,
-                       systemVariableValues [param]);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"GetSystemVariable: {param}={systemVariableValues [param]}");
+      }
       return (string) systemVariableValues [param];
     }
-    #endregion
     
     #region CNC properties
     /// <summary>
@@ -313,16 +277,12 @@ namespace Lemoine.Cnc
         string[] systemValues = systemVariable3in1.Split (',');
         string programName = systemValues [1];
         if (false == programName.StartsWith ("O")) {
-          log.InfoFormat ("ProgramName: " +
-                          "2nd value of system variable 500 {0}={1} " +
-                          "is not a program name, " +
-                          "manual mode ?",
-                          systemVariable3in1, programName);
+          log.Info ($"ProgramName: 2nd value of system variable 500 {systemVariable3in1}={programName} is not a program name, manual mode ?");
           throw new Exception ("No program name");
         }
-        log.DebugFormat ("ProgramName: " +
-                         "got {0}",
-                         programName);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"ProgramName: got {programName}");
+        }
         return programName;
       }
     }
@@ -338,21 +298,19 @@ namespace Lemoine.Cnc
         string[] systemValues = systemVariable3in1.Split (',');
         string status = systemValues [2];
         if (status.Equals ("RUNNING")) {
-          log.DebugFormat ("Running: " +
-                           "status={0} => running",
-                           status);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Running: status={status} => running");
+          }
           return true;
         }
         else if (status.Equals ("IDLE")) {
-          log.DebugFormat ("Running: " +
-                           "status={0} => idle",
-                           status);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Running: status={status} => idle");
+          }
           return false;
         }
         else {
-          log.ErrorFormat ("Running: " +
-                           "status {0} is unknown in {1}",
-                           status, systemVariable3in1);
+          log.Error ($"Running: status {status} is unknown in {systemVariable3in1}");
           parseError = true;
           throw new Exception ("Invalid running status");
         }
@@ -369,17 +327,15 @@ namespace Lemoine.Cnc
         string modeSystemVariable = GetSystemVariable ("104");
         Match modeMatch = modeRegex.Match (modeSystemVariable);
         if (!modeMatch.Success) {
-          log.ErrorFormat ("Mode: " +
-                           "mode syntax {0} is not correct",
-                           modeSystemVariable);
+          log.Error ($"Mode: mode syntax {modeSystemVariable} is not correct");
           parseError = true;
           throw new Exception ("Bad syntax for mode");
         }
         else {
           string mode = modeMatch.Groups [1].Value;
-          log.DebugFormat ("Mode: " +
-                           "mode is {0}",
-                           mode);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"Mode: mode is {mode}");
+          }
           return mode;
         }
       }

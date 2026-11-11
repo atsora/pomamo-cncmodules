@@ -14,10 +14,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public class CommandStorage
   {
-    #region Members
     readonly IDictionary<int, IDictionary<string, string>> m_storage = new Dictionary<int, IDictionary<string, string>> ();
     readonly ILog m_log;
-    #endregion // Members
 
     /// <summary>
     /// Default constructor
@@ -28,7 +26,6 @@ namespace Lemoine.Cnc
       m_log = logger;
     }
 
-    #region Methods
     /// <summary>
     /// Store a command
     /// </summary>
@@ -143,6 +140,5 @@ namespace Lemoine.Cnc
     {
       m_storage.Remove (commandNumber);
     }
-    #endregion // Methods
   }
 }

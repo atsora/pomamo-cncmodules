@@ -33,7 +33,6 @@ namespace Lemoine.Cnc
     static readonly int DEFAULT_MAX_FILE_SIZE = 1600;
 
 
-    #region Members
     string m_filePath;
     string m_separators = DEFAULT_SEPARATORS;
     bool m_first = false;
@@ -49,9 +48,7 @@ namespace Lemoine.Cnc
     IDictionary<string, StandardQueue<string>> m_data = new Dictionary<string, StandardQueue<string>> ();
     // StandardQueue can be replaced by IQueue once IQueue implements IEnumerable
     IDictionary<string, string> m_current = new Dictionary<string, string> ();
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Path of the file to read
     /// </summary>
@@ -109,7 +106,6 @@ namespace Lemoine.Cnc
     {
       get { return m_fileError; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -137,7 +133,6 @@ namespace Lemoine.Cnc
 
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -205,16 +200,12 @@ namespace Lemoine.Cnc
               if ((1 == m_lineNumber)
                   && (null != m_firstLine)
                   && !object.Equals (m_firstLine, line)) {
-                log.ErrorFormat ("Read: " +
-                                 "this is another file, you can't consider the checkpoint " +
-                                 "=> read everything");
+                log.Error ("Read: this is another file, you can't consider the checkpoint => read everything");
                 m_checkpoint = 0;
               }
               else {
                 if (log.IsDebugEnabled) {
-                  log.DebugFormat ("Read: " +
-                                   "skip line {0} because the line number {1} is less than checkpoint {2}",
-                                   line, m_lineNumber, m_checkpoint);
+                  log.Debug ($"Read: skip line {line} because the line number {m_lineNumber} is less than checkpoint {m_checkpoint}");
                 }
                 continue;
               }
@@ -229,10 +220,7 @@ namespace Lemoine.Cnc
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ("Read: " +
-                         "following exception occurred: {0}, " +
-                         "=> set the error property to false",
-                         ex);
+        log.Error ($"Read: following exception occurred: {ex}, => set the error property to false");
         m_fileError = true;
         CloseStream ();
         if (null != previousFilePath) {
@@ -248,9 +236,7 @@ namespace Lemoine.Cnc
 
       // Delete the file if enough lines have already been run
       if (m_deleteEvery < m_lineNumber) {
-        log.InfoFormat ("Read: " +
-                        "delete the file because already {0} lines have been read",
-                        m_lineNumber);
+        log.Info ($"Read: delete the file because already {m_lineNumber} lines have been read");
         CloseAndDelete ();
       }
       if (null != previousFilePath) {
@@ -703,6 +689,5 @@ namespace Lemoine.Cnc
         yield return new KeyValuePair<string, T> (key, v);
       }
     }
-    #endregion // Methods
   }
 }

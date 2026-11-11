@@ -15,13 +15,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class ToolDataFactoryDual : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     ToolLifeData m_toolLifeData = null;
     IDictionary<int, double> m_storedLimits = new Dictionary<int, double>();
     IDictionary<int, double> m_storedWarnings = new Dictionary<int, double>();
-    #endregion // Members
     
-    #region Getters / Setters
     /// <summary>
     /// Number of first tool
     /// </summary>
@@ -51,7 +48,7 @@ namespace Lemoine.Cnc
           (m_storedWarnings.ContainsKey(T1) ? m_storedWarnings[T1] : 0);
       }
       set {
-        log.InfoFormat("ToolDataFactoryDual.Warning1: set {0}", value);
+        log.Info ($"ToolDataFactoryDual.Warning1: set {value}");
         m_warning1 = value;
         m_warning1Defined = true;
       }
@@ -68,7 +65,7 @@ namespace Lemoine.Cnc
           (m_storedWarnings.ContainsKey(T2) ? m_storedWarnings[T2] : 0);
       }
       set {
-        log.InfoFormat("ToolDataFactoryDual.Warning2: set {0}", value);
+        log.Info ($"ToolDataFactoryDual.Warning2: set {value}");
         m_warning2 = value;
         m_warning2Defined = true;
       }
@@ -85,7 +82,7 @@ namespace Lemoine.Cnc
           (m_storedLimits.ContainsKey(T1) ? m_storedLimits[T1] : 0);
       }
       set {
-        log.InfoFormat("ToolDataFactoryDual.Limit1: set {0}", value);
+        log.Info ($"ToolDataFactoryDual.Limit1: set {value}");
         m_limit1 = value;
         m_limit1Defined = true;
       }
@@ -102,7 +99,7 @@ namespace Lemoine.Cnc
           (m_storedLimits.ContainsKey(T2) ? m_storedLimits[T2] : 0);
       }
       set {
-        log.InfoFormat("ToolDataFactoryDual.Limit2: set {0}", value);
+        log.Info ($"ToolDataFactoryDual.Limit2: set {value}");
         m_limit2 = value;
         m_limit2Defined = true;
       }
@@ -181,7 +178,6 @@ namespace Lemoine.Cnc
         return m_toolLifeData;
       }
     }
-    #endregion // Getters / Setters
     
     #region Constructor / Destructor
     /// <summary>
@@ -212,7 +208,6 @@ namespace Lemoine.Cnc
     }
     #endregion Constructor / Destructor
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -260,13 +255,12 @@ namespace Lemoine.Cnc
         AddTool (T2, Current2, Warning2, Limit2, Unit2, Direction2);
       }
       
-      log.InfoFormat("ToolDataFactory - Computed {0} tool life data", m_toolLifeData.ToolNumber);
+      log.Info ($"ToolDataFactory - Computed {m_toolLifeData.ToolNumber} tool life data");
     }
     
     void AddTool(int number, double current, double warning, double limit, string unit, string direction)
     {
-      log.InfoFormat("ToolDataFactoryDual.AddTool: T{0}, current={1}, warning={2}, limit={3}, unit={4}, direction={5}",
-                     number, current, warning, limit, unit, direction);
+      log.Info ($"ToolDataFactoryDual.AddTool: T{number}, current={current}, warning={warning}, limit={limit}, unit={unit}, direction={direction}");
 
       // Conversion of values if "TimeMinutes"
       if (unit.Equals("TimeMinutes", StringComparison.CurrentCultureIgnoreCase)) {
@@ -328,7 +322,7 @@ namespace Lemoine.Cnc
           ret = (Lemoine.Core.SharedData.ToolLifeDirection)
             Enum.Parse(typeof(Lemoine.Core.SharedData.ToolLifeDirection), direction, true);
         } catch (Exception e) {
-          log.WarnFormat("ToolDataFactoryDual - couldn't parse direction {0}: {1}", direction, e.Message);
+          log.Warn ($"ToolDataFactoryDual - couldn't parse direction {direction}: {e.Message}");
         }
       }
       return ret;
@@ -346,11 +340,10 @@ namespace Lemoine.Cnc
           ret = (Lemoine.Core.SharedData.ToolUnit)
             Enum.Parse(typeof(Lemoine.Core.SharedData.ToolUnit), unit, true);
         } catch (Exception e) {
-          log.WarnFormat("ToolDataFactoryDual - couldn't parse unit {0}: {1}", unit, e.Message);
+          log.Warn ($"ToolDataFactoryDual - couldn't parse unit {unit}: {e.Message}");
         }
       }
       return ret;
     }
-    #endregion // Methods
   }
 }

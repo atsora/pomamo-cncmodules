@@ -54,17 +54,13 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class AlarmTranslatorFactory : Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     bool m_error = false;
     BasicAlarmTranslator m_alarmTranslator = new BasicAlarmTranslator ();
-    #endregion
 
-    #region Getters / Setters
     /// <summary>
     /// An error occurred
     /// </summary>
     public bool Error => m_error;
-    #endregion
 
     #region Constructors / Destructor / ToString methods
     /// <summary>

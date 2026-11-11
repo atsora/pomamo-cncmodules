@@ -100,24 +100,21 @@ namespace Lemoine.Cnc
         if (ethernetParameters.Length > 1) {
           int localPort;
           if (!int.TryParse (ethernetParameters[1], out localPort)) {
-            log.WarnFormat ("ConnectionParameter.set: " +
-                            "parsing the connection parameter {0} " +
-                            "to retrieve the port number failed",
-                            value);
+            log.Warn ($"ConnectionParameter.set: parsing the connection parameter {value} to retrieve the port number failed");
           }
           else {
             m_port = localPort;
           }
           m_hostname = ethernetParameters[0];
-          log.DebugFormat ("ConnectionParameter.set: " +
-                           "use address={0} port={1}",
-                           m_hostname, m_port);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"ConnectionParameter.set: use address={m_hostname} port={m_port}");
+          }
         }
         else { // Only hostname
           m_hostname = value;
-          log.DebugFormat ("ConnectionParameter.set: " +
-                           "use address={0} and default port={1}",
-                           m_hostname, m_port);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"ConnectionParameter.set: use address={m_hostname} and default port={m_port}");
+          }
         }
       }
     }
@@ -152,14 +149,15 @@ namespace Lemoine.Cnc
       get
       {
         if (m_connectionError) {
-          log.DebugFormat ("Connection.Error: " +
-                           "a connection error was set");
+          if (log.IsDebugEnabled) {
+            log.Debug ("Connection.Error: a connection error was set");
+          }
           return true;
         }
         bool result = CheckConnection ();
-        log.DebugFormat ("ConnectionError.get: " +
-                         "connection result is {0}",
-                         result);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"ConnectionError.get: connection result is {result}");
+        }
         return !result;
       }
     }
@@ -172,8 +170,7 @@ namespace Lemoine.Cnc
       get
       {
         if (false == CheckConnection ()) {
-          log.ErrorFormat ("Position.get: " +
-                           "connection to the CNC failed");
+          log.Error ("Position.get: connection to the CNC failed");
           throw new Exception ("No CNC connection");
         }
 
@@ -194,66 +191,47 @@ namespace Lemoine.Cnc
                                                   m_timeOut);
         }
         catch (System.Net.Sockets.SocketException ex) {
-          log.ErrorFormat ("Position.get: " +
-                           "socket exception {0} " +
-                           "=> set a connection error",
-                           ex);
+          log.Error ($"Position.get: socket exception {ex} => set a connection error");
           m_connectionError = true;
           m_connected = false;
           throw;
         }
         catch (omg.org.CORBA.TRANSIENT ex) {
-          log.ErrorFormat ("Position.get: " +
-                           "ObjectRead threw TRANSIENT {0} " +
-                           "=> disconnect",
-                           ex);
+          log.Error ($"Position.get: ObjectRead threw TRANSIENT {ex} => disconnect");
           m_connected = false;
           throw;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("Position.get: " +
-                           "ObjectRead threw {0} " +
-                           "=> disconnect",
-                           ex);
+          log.Error ($"Position.get: ObjectRead threw {ex} => disconnect");
           m_connected = false;
           throw;
         }
         switch (status) {
           case RS.ACCEPTED:
           case RS.EXECUTED:
-            log.DebugFormat ("Position.get: " +
-                             "ObjectRead returned a good status {0}",
-                             status);
+            if (log.IsDebugEnabled) {
+              log.Debug ($"Position.get: ObjectRead returned a good status {status}");
+            }
             break;
           case RS.REFUSED:
           case RS.ABORTED:
-            log.ErrorFormat ("Position.get: " +
-                             "ObjectRead returned a bad status {0}",
-                             status);
+            log.Error ($"Position.get: ObjectRead returned a bad status {status}");
             throw new Exception (status.ToString ());
           case RS.TIMEOUT: // => Disconnect
             m_connected = false;
-            log.ErrorFormat ("Position.get: " +
-                             "ObjectRead returned TIMEOUT {0}",
-                             status);
+            log.Error ($"Position.get: ObjectRead returned TIMEOUT {status}");
             throw new Exception (status.ToString ());
         }
         System.Diagnostics.Debug.Assert (nbElements == results.Length);
         if (results.Length < nbElements) {
-          log.ErrorFormat ("Position.get: " +
-                           "not enough results (array length is {0})",
-                           results.Length);
+          log.Error ($"Position.get: not enough results (array length is {results.Length})");
           throw new Exception ("Empty results array");
         }
         if (results.Length > nbElements) {
-          log.WarnFormat ("Position.get: " +
-                          "more than {0} elements in results array (length={0})",
-                          nbElements, results.Length);
+          log.Warn ($"Position.get: more than {nbElements} elements in results array (length={results.Length})");
         }
         for (int i = 0; i < results.Length; ++i) {
-          log.InfoFormat ("Position.get: " +
-                          "got name={0} value={1}",
-                          results[0].name, results[0].value);
+          log.Info ($"Position.get: got name={results[0].name} value={results[0].value}");
           double doubleValue = double.Parse (results[i].value);
           if (results[i].name.Equals ("XM")) {
             position.X = doubleValue;
@@ -269,9 +247,9 @@ namespace Lemoine.Cnc
           }
         }
 
-        log.DebugFormat ("Position.get: " +
-                         "return {0}",
-                         position);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"Position.get: return {position}");
+        }
         return position;
       }
     }
@@ -285,22 +263,19 @@ namespace Lemoine.Cnc
       {
         double programmedFeed = GetDouble ("F");
         if (programmedFeed <= 0.1) {
-          log.ErrorFormat ("FeedrateOverride.get: " +
-                           "the programmedFeed={0} is too small to get the feedrate override",
-                           programmedFeed);
+          log.Error ($"FeedrateOverride.get: the programmedFeed={programmedFeed} is too small to get the feedrate override");
           throw new Exception ("Too small programmed feedrate");
         }
         double overriddenFeed = GetDouble ("FEED"); // this is not the real feed "FREAL"
         const double feedError = 50000.0; // FEED=50000 looks to be an error
         if ((feedError - 0.000001 <= overriddenFeed) && (overriddenFeed <= feedError + 0.000001)) {
-          log.ErrorFormat ("FeedrateOverride.get: " +
-                           "FEED=50000 returned => return an exception");
+          log.Error ("FeedrateOverride.get: FEED=50000 returned => return an exception");
           throw new Exception ("FEED=50000 error");
         }
         int feedrateOverride = (int)(100.0 * overriddenFeed / programmedFeed);
-        log.DebugFormat ("FeedrateOverride.get: " +
-                         "got {0} from overriddenFeed={1} and programmedFeed={2}",
-                         feedrateOverride, overriddenFeed, programmedFeed);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"FeedrateOverride.get: got {feedrateOverride} from overriddenFeed={overriddenFeed} and programmedFeed={programmedFeed}");
+        }
         return feedrateOverride;
       }
     }
@@ -314,17 +289,14 @@ namespace Lemoine.Cnc
       {
         double programmedSpindleSpeed = GetDouble ("S");
         if (programmedSpindleSpeed <= 0.1) {
-          log.ErrorFormat ("SpindleSpeedOverride.get: " +
-                           "the programmedSpindleSpeed={0} is too small " +
-                           "to get the spindle speed override",
-                           programmedSpindleSpeed);
+          log.Error ($"SpindleSpeedOverride.get: the programmedSpindleSpeed={programmedSpindleSpeed} is too small to get the spindle speed override");
           throw new Exception ("Too small programmed spindle speed");
         }
         double overriddenSpindleSpeed = GetDouble ("SPDL"); // this is not the real spindle speed
         int spindleSpeedOverride = (int)(100.0 * overriddenSpindleSpeed / programmedSpindleSpeed);
-        log.DebugFormat ("SpindleSpeedOverride.get: " +
-                         "got {0} from overriddenSpindleSpeed={1} and programmedSpindleSpeed={2}",
-                         spindleSpeedOverride, overriddenSpindleSpeed, programmedSpindleSpeed);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"SpindleSpeedOverride.get: got {spindleSpeedOverride} from overriddenSpindleSpeed={overriddenSpindleSpeed} and programmedSpindleSpeed={programmedSpindleSpeed}");
+        }
         return spindleSpeedOverride;
       }
     }
@@ -341,16 +313,16 @@ namespace Lemoine.Cnc
         // keep the value in cache so that it could be used
         // also for BlockNumber
         if (m_executingBlockKnown) {
-          log.DebugFormat ("ExecutingBlock.get: " +
-                           "get executingBlock={0} from cache",
-                           m_executingBlock);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"ExecutingBlock.get: get executingBlock={m_executingBlock} from cache");
+          }
           return m_executingBlock;
         }
 
         int cnbMode = GetInt ("CNBMODE");
-        log.DebugFormat ("ExecutingBlock.get: " +
-                         "got CNB mode={0}",
-                         cnbMode);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"ExecutingBlock.get: got CNB mode={cnbMode}");
+        }
         m_executingBlock = (9 == cnbMode);
         m_executingBlockKnown = true;
         return m_executingBlock;
@@ -496,42 +468,25 @@ namespace Lemoine.Cnc
           break;
         case RS.REFUSED:
         case RS.ABORTED:
-          log.ErrorFormat ("GetString: " +
-                           "ObjectRead returned a bad status {0} " +
-                           "for param {1}",
-                           status, param);
+          log.Error ($"GetString: ObjectRead returned a bad status {status} for param {param}");
           throw new Exception (status.ToString ());
         case RS.TIMEOUT: // => Disconnect
           m_connected = false;
-          log.ErrorFormat ("GetString: " +
-                           "ObjectRead returned TIMEOUT {0} " +
-                           "for param {1}",
-                           status, param);
+          log.Error ($"GetString: ObjectRead returned TIMEOUT {status} for param {param}");
           throw new Exception (status.ToString ());
       }
       System.Diagnostics.Debug.Assert (1 == results.Length);
       if (results.Length < 1) {
-        log.ErrorFormat ("GetString: " +
-                         "empty results array (length is {0}) " +
-                         "for param {1}",
-                         results.Length, param);
+        log.Error ($"GetString: empty results array (length is {results.Length}) for param {param}");
         throw new Exception ("Empty results array");
       }
       if (results.Length != 1) {
-        log.WarnFormat ("GetString: " +
-                        "more than one element in results array (length={0}) " +
-                        "for param {1}",
-                        results.Length, param);
+        log.Warn ($"GetString: more than one element in results array (length={results.Length}) for param {param}");
       }
-      log.InfoFormat ("GetString: " +
-                      "got name={0} value={1} for param={2}",
-                      results[0].name, results[0].value,
-                      param);
+      log.Info ($"GetString: got name={results[0].name} value={results[0].value} for param={param}");
       System.Diagnostics.Debug.Assert (results[0].name.Equals (fidiaParameters[0]));
       if (!results[0].name.Equals (fidiaParameters[0])) {
-        log.WarnFormat ("GetString: " +
-                        "retrieved name {0} is not equal the given parameter {1}",
-                        results[0].name, fidiaParameters[0]);
+        log.Warn ($"GetString: retrieved name {results[0].name} is not equal the given parameter {fidiaParameters[0]}");
       }
 
       if (cache) {
@@ -707,7 +662,7 @@ namespace Lemoine.Cnc
         }
       }
 
-      log.ErrorFormat ("GetIORString: no ipv4 address returned a valid ior");
+      log.Error ("GetIORString: no ipv4 address returned a valid ior");
       throw new IORException ("No valid IPv4 address");
     }
 

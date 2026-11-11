@@ -62,21 +62,19 @@ namespace Lemoine.Cnc.DataQueue
       object currentVariableValue;
       string currentVariablePrint;
       if (TryGetCurrentVariableValueInMemory (variableName, out currentVariableValue)) {
-        log.DebugFormat ("IsNewVariableValue: " +
-                         "current={0} new={1}",
-                         currentVariableValue, variableValue);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"IsNewVariableValue: current={currentVariableValue} new={variableValue}");
+        }
         return !object.Equals (currentVariableValue, variableValue);
       }
       else if (TryGetVariablePrintFromFile (variableName, out currentVariablePrint)) {
-        log.DebugFormat ("IsNewVariableValue: " +
-                         "currentPrint={0} new={1}",
-                         currentVariablePrint, variableValue);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"IsNewVariableValue: currentPrint={currentVariablePrint} new={variableValue}");
+        }
         return !string.Equals (currentVariablePrint, variableValue.ToString (), StringComparison.InvariantCulture);
       }
       else {
-        log.WarnFormat ("IsNewVariableValue: " +
-                        "TryGetCurrentVariableValueInMemory and TryGetVariablePrintFromFile failed " +
-                        "=> return true");
+        log.Warn ("IsNewVariableValue: TryGetCurrentVariableValueInMemory and TryGetVariablePrintFromFile failed => return true");
         return true;
       }
     }
@@ -176,9 +174,9 @@ namespace Lemoine.Cnc.DataQueue
     bool TryGetCurrentVariableValueInMemory (string variableName, out object variableValue)
     {
       if (m_variables.TryGetValue (variableName, out variableValue)) {
-        log.DebugFormat ("GetCurrentVariableValue: " +
-                         "got stamp {0} for param {1}",
-                         variableValue, variableName);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetCurrentVariableValue: got stamp {variableValue} for param {variableName}");
+        }
         return true;
       }
       return false;
@@ -188,16 +186,14 @@ namespace Lemoine.Cnc.DataQueue
     {
       try {
         variablePrint = GetVariablePrintFromFile (variableName);
-        log.DebugFormat ("GetCurrentVariableValue: " +
-                         "got variable print {0} for variable name {1} from file",
-                         variablePrint, variableName);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"GetCurrentVariableValue: got variable print {variablePrint} for variable name {variableName} from file");
+        }
         return true;
       }
       catch (Exception ex) {
         variablePrint = "";
-        log.ErrorFormat ("GetCurrentVariableValue: " +
-                         "GetVariableFromFile failed with {0}",
-                         ex);
+        log.Error ($"GetCurrentVariableValue: GetVariableFromFile failed with {ex}");
         return false;
       }
     }
@@ -240,11 +236,7 @@ namespace Lemoine.Cnc.DataQueue
         File.WriteAllText (GetVariableFilePath (variableName), variablePrint);
       }
       catch (Exception ex) {
-        log.ErrorFormat ("StoreVariableIntoFile: " +
-                         "the variable value {0} for name {1} can't be stored " +
-                         "exception {2}",
-                         variablePrint, variableName,
-                         ex);
+        log.Error ($"StoreVariableIntoFile: the variable value {variablePrint} for name {variableName} can't be stored exception {ex}");
       }
     }
 

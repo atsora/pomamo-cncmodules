@@ -17,9 +17,6 @@ namespace Lemoine.Cnc.Module.Brother
   {
     readonly ILog log = LogManager.GetLogger (typeof (ToolLifeBuilder).FullName);
 
-    #region Getters / Setters
-    #endregion // Getters / Setters
-
     #region Constructors
     /// <summary>
     /// Constructor
@@ -69,7 +66,7 @@ namespace Lemoine.Cnc.Module.Brother
         break;
       default:
         // Unknown value
-        log.ErrorFormat ("Brother.AddToolLife - Unknown tool life unit: {0}", parts[4]);
+        log.Error ($"Brother.AddToolLife - Unknown tool life unit: {parts[4]}");
         break;
       }
 
@@ -95,7 +92,7 @@ namespace Lemoine.Cnc.Module.Brother
         }
       }
       catch (Exception ex) {
-        log.ErrorFormat ($"AddToolLifeDescription: Cannot parse current {current} as double", ex);
+        log.Error ($"AddToolLifeDescription: Cannot parse current {current} as double", ex);
         return; // No tool life description in that case
       }
 

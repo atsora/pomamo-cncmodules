@@ -14,7 +14,6 @@ namespace Lemoine.Cnc
   /// </summary>
   public partial class GDBCurrent
   {
-    #region Getters / Setters
     /// <summary>
     /// Machine Mode Id
     /// </summary>
@@ -22,14 +21,16 @@ namespace Lemoine.Cnc
     {
       set
       {
-        log.DebugFormat ("MachineModeId.set: machine mode id to {0}", value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModeId.set: machine mode id to {value}");
+        }
 
         try {
           using (var transaction = this.Session.BeginTransaction ("Cnc.Current.MachineModeId")) {
             IMachineMode machineMode =
               ModelDAOHelper.DAOFactory.MachineModeDAO.FindById (value);
             if (null == machineMode) {
-              log.ErrorFormat ("MachineModeId.set: No machine mode with Id={0}", value);
+              log.Error ($"MachineModeId.set: No machine mode with Id={value}");
               transaction.Commit ();
               throw new ArgumentException ("Unknown machine mode Id");
             }
@@ -43,9 +44,7 @@ namespace Lemoine.Cnc
           throw;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("MachineModeId.set: " +
-                           "exception {0}",
-                           ex);
+          log.Error ($"MachineModeId.set: exception {ex}");
           CloseSession ();
           throw;
         }
@@ -60,18 +59,16 @@ namespace Lemoine.Cnc
       set
       {
         Debug.Assert (null != value);
-        log.DebugFormat ("MachineModeTranslationKeyOrName.set: " +
-                         "machine mode translation key or name to {0}",
-                         value);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"MachineModeTranslationKeyOrName.set: machine mode translation key or name to {value}");
+        }
 
         try {
           using (var transaction = this.Session.BeginTransaction ("Cnc.Current.MachineModeTranslationKeyOrName")) {
             IMachineMode machineMode =
               ModelDAOHelper.DAOFactory.MachineModeDAO.FindByTranslationKeyOrName (value);
             if (null == machineMode) {
-              log.ErrorFormat ("MachineModeTranslationKeyOrName.set: " +
-                               "No machine mode with TranslationKeyOrName={0}",
-                               value);
+              log.Error ($"MachineModeTranslationKeyOrName.set: No machine mode with TranslationKeyOrName={value}");
               transaction.Commit ();
               throw new ArgumentException ("Unknown machine mode translation key or name");
             }
@@ -85,15 +82,13 @@ namespace Lemoine.Cnc
           throw;
         }
         catch (Exception ex) {
-          log.ErrorFormat ("MachineModeTranslationKeyOrName.set: exception {0}", ex);
+          log.Error ($"MachineModeTranslationKeyOrName.set: exception {ex}");
           CloseSession ();
           throw;
         }
       }
     }
-    #endregion // Getters / Setters
 
-    #region Methods
     void SetMachineMode (IMachineMode machineMode)
     {
       Debug.Assert (null != machineMode);
@@ -105,13 +100,14 @@ namespace Lemoine.Cnc
         ModelDAOHelper.DAOFactory.CurrentMachineModeDAO
         .Find (m_machine);
       if (null == currentMachineMode) {
-        log.DebugFormat ("SetMachineMode: create a new CurrentMachineMode");
+        if (log.IsDebugEnabled) {
+          log.Debug ("SetMachineMode: create a new CurrentMachineMode");
+        }
         currentMachineMode = ModelDAOHelper.ModelFactory.CreateCurrentMachineMode (m_machine);
       }
       currentMachineMode.DateTime = DateTime.UtcNow;
       currentMachineMode.MachineMode = machineMode;
       ModelDAOHelper.DAOFactory.CurrentMachineModeDAO.MakePersistent (currentMachineMode);
     }
-    #endregion // Methods
   }
 }

@@ -13,11 +13,8 @@ namespace Lemoine.Cnc
   /// </summary>
   public sealed class Case: Lemoine.Cnc.BaseCncModule, Lemoine.Cnc.ICncModule, IDisposable
   {
-    #region Members
     string m_result = null;
-    #endregion // Members
 
-    #region Getters / Setters    
     /// <summary>
     /// Result
     /// </summary>
@@ -27,14 +24,12 @@ namespace Lemoine.Cnc
           return m_result;
         }
         else { // null == m_result
-          log.ErrorFormat ("Result.get: " +
-                           "null value, no match");
+          log.Error ("Result.get: null value, no match");
           throw new Exception ("No match");
         }
       }
       set { m_result = value; }
     }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor / ToString methods
     /// <summary>
@@ -55,7 +50,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor / ToString methods
 
-    #region Methods
     /// <summary>
     /// Add a case condition
     /// </summary>
@@ -64,9 +58,9 @@ namespace Lemoine.Cnc
     public void AddCase (string param, bool v)
     {
       if (v) {
-        log.DebugFormat ("AddCase: " +
-                         "{0} is true => result is {1}",
-                         v, param);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddCase: {v} is true => result is {param}");
+        }
         m_result = param;
       }
     }
@@ -79,12 +73,11 @@ namespace Lemoine.Cnc
     public void AddCaseNot (string param, bool v)
     {
       if (!v) {
-        log.DebugFormat ("AddCase: " +
-                         "{0} is false => result is {1}",
-                         v, param);
+        if (log.IsDebugEnabled) {
+          log.Debug ($"AddCase: {v} is false => result is {param}");
+        }
         m_result = param;
       }
     }
-    #endregion // Methods
   }
 }

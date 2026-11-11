@@ -54,7 +54,7 @@ namespace Lemoine.Cnc
     {
       get {
         if (!m_assetsOk) {
-          log.ErrorFormat ("ToolLifeData: assets were not read");
+          log.Error ("ToolLifeData: assets were not read");
           throw new Exception ("ToolLifeData: assets were not read");
         }
 
@@ -109,7 +109,9 @@ namespace Lemoine.Cnc
         m_assetsNavigator.Select (path, m_assetsNs);
 
       // Process them
-      log.DebugFormat ("MTConnect: got {0} CuttingTool from url {1}", nodeIterator.Count, m_assetsNavigator.BaseURI);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"MTConnect: got {nodeIterator.Count} CuttingTool from url {m_assetsNavigator.BaseURI}");
+      }
       while (nodeIterator.MoveNext ()) {
         ProcessCuttingTool (toolLifeData, nodeIterator.Current);
       }
@@ -129,7 +131,9 @@ namespace Lemoine.Cnc
         cuttingToolNavigator.Select (path, m_assetsNs);
 
       // Process them
-      log.DebugFormat ("MTConnect: got {0} CuttingToolLifeCycle", nodeIterator.Count);
+      if (log.IsDebugEnabled) {
+        log.Debug ($"MTConnect: got {nodeIterator.Count} CuttingToolLifeCycle");
+      }
       int pos = 0;
       while (nodeIterator.MoveNext ()) {
         ProcessCuttingToolLifeCycle (toolLifeData, nodeIterator.Current, toolId +
@@ -192,7 +196,9 @@ namespace Lemoine.Cnc
           ctlcNavigator.Select (path) :
           ctlcNavigator.Select (path, m_assetsNs);
         try {
-          log.DebugFormat ("MTConnect: got {0} ToolLife", nodeIterator.Count);
+          if (log.IsDebugEnabled) {
+            log.Debug ($"MTConnect: got {nodeIterator.Count} ToolLife");
+          }
           while (nodeIterator.MoveNext ()) {
             ProcessToolLife (toolLifeData, toolIndex, nodeIterator.Current);
           }
@@ -202,7 +208,7 @@ namespace Lemoine.Cnc
         }
       }
       catch (Exception e) {
-        log.ErrorFormat ("MTConnect.ProcessCuttingToolLifeCycle: couldn't read: {0}", e);
+        log.Error ($"MTConnect.ProcessCuttingToolLifeCycle: couldn't read: {e}");
       }
     }
 
@@ -282,7 +288,7 @@ namespace Lemoine.Cnc
           direction = Lemoine.Core.SharedData.ToolLifeDirection.Up;
           break;
         default:
-          log.WarnFormat ("MTConnect.ProcessToolLife: unknown direction '{0}' provided", directionStr);
+          log.Warn ($"MTConnect.ProcessToolLife: unknown direction '{directionStr}' provided");
           return;
       }
 
@@ -301,7 +307,7 @@ namespace Lemoine.Cnc
             type = Lemoine.Core.SharedData.ToolUnit.Wear;
             break;
           default:
-            log.WarnFormat ("MTConnect.ProcessToolLife: unknown type '{0}' provided", typeStr);
+            log.Warn ($"MTConnect.ProcessToolLife: unknown type '{typeStr}' provided");
             break;
         }
       }

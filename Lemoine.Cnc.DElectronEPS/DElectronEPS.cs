@@ -15,13 +15,10 @@ namespace Lemoine.Cnc
   /// </summary>
   public class DElectronEPS : BaseCncModule, ICncModule, IDisposable
   {
-    #region Members
     bool m_firstRun = true;
     DElectronCommand m_delectronCommand = null;
     CommandStorage m_storage = null;
-    #endregion // Members
 
-    #region Getters / Setters
     /// <summary>
     /// Ip address of the machine
     /// </summary>
@@ -93,7 +90,6 @@ namespace Lemoine.Cnc
     /// Error status
     /// </summary>
     public bool Error { get; private set; }
-    #endregion // Getters / Setters
 
     #region Constructors / Destructor
     /// <summary>
@@ -117,7 +113,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors / Destructor
 
-    #region Methods
     /// <summary>
     /// Start method
     /// </summary>
@@ -395,6 +390,5 @@ namespace Lemoine.Cnc
 
       return type;
     }
-    #endregion // Methods
   }
 }

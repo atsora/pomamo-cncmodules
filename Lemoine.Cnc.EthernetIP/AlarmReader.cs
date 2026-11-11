@@ -15,12 +15,10 @@ namespace Lemoine.Cnc
   /// </summary>
   internal class AlarmReader
   {
-    #region Members
     readonly ILog m_log;
     readonly TagManager m_tagManager;
     bool m_isValid = true;
     readonly IList<AlarmTag> m_alarmTags = new List<AlarmTag> ();
-    #endregion Members
 
     #region Constructors
     /// <summary>
@@ -38,7 +36,6 @@ namespace Lemoine.Cnc
     }
     #endregion // Constructors
 
-    #region Methods
     void ParseCsv (string filePath)
     {
       if (!File.Exists (filePath)) {
@@ -91,7 +88,7 @@ namespace Lemoine.Cnc
             m_alarmTags.Add (new AlarmTag (tag, condition, parameter, message));
           }
           catch (Exception ex) {
-            m_log.ErrorFormat ("EthernetIP.AlarmReader - Cannot parse line '{0}': {1}", line, ex.Message);
+            m_log.Error ($"EthernetIP.AlarmReader - Cannot parse line '{line}': {ex.Message}");
           }
         }
       }
@@ -113,24 +110,21 @@ namespace Lemoine.Cnc
         try {
           var alarm = alarmTag.GetAlarm ();
           if (alarm != null) {
-            m_log.InfoFormat ("EthernetIP.AlarmReader - received alarm {0}", alarm);
+            m_log.Info ($"EthernetIP.AlarmReader - received alarm {alarm}");
             alarms.Add (alarm);
           }
         }
         catch (Exception ex) {
           var errorCodeException = ex as ErrorCodeException;
           if (errorCodeException != null) {
-            m_log.ErrorFormat ("EthernetIP.AlarmReader - couldn't read the alarm related to {0}: {1}",
-                              alarmTag.Parameter, errorCodeException.Message);
+            m_log.Error ($"EthernetIP.AlarmReader - couldn't read the alarm related to {alarmTag.Parameter}: {errorCodeException.Message}");
           }
           else {
-            m_log.ErrorFormat ("EthernetIP.AlarmReader - couldn't read the alarm related to {0}: {1}",
-                              alarmTag.Parameter, ex.Message);
+            m_log.Error ($"EthernetIP.AlarmReader - couldn't read the alarm related to {alarmTag.Parameter}: {ex.Message}");
           }
         }
       }
       return alarms;
     }
-    #endregion // Methods
   }
 }
