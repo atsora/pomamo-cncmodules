@@ -4,6 +4,9 @@
 
 using System;
 using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Xml.XPath;
 
 namespace Lemoine.Cnc
@@ -15,6 +18,12 @@ namespace Lemoine.Cnc
   {
     static readonly string TIMEOUT_KEY = "Cnc.MTConnect.TimeOut";
     static readonly TimeSpan TIMEOUT_DEFAULT = TimeSpan.FromSeconds (10);
+
+    /// <summary>
+    /// HTTP client shared by all the MTConnect modules (one client for the process, as recommended).
+    /// Its own time out is infinite: the time out of each module applies to each request
+    /// </summary>
+    static readonly HttpClient s_httpClient = new HttpClient () { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
 
     int? m_timeOutMs = null;
 
@@ -47,14 +56,45 @@ namespace Lemoine.Cnc
         return new XPathDocument (url);
       }
 
-      var timeOutMs = this.TimeOutMs;
-      var request = (HttpWebRequest)WebRequest.Create (uri);
-      request.Timeout = timeOutMs;
-      request.ReadWriteTimeout = timeOutMs;
-      request.KeepAlive = false;
-      using (var response = request.GetResponse ())
-      using (var stream = response.GetResponseStream ()) {
-        return new XPathDocument (stream);
+      // Note: the CNC module interface is synchronous and HttpClient has no synchronous Send in .NET Standard 2.0
+      return LoadHttpDocumentAsync (uri, this.TimeOutMs).GetAwaiter ().GetResult ();
+    }
+
+    /// <summary>
+    /// Load the XML document of an HTTP URL
+    ///
+    /// The behavior of the former HttpWebRequest is kept:
+    /// <list type="bullet">
+    /// <item>the time out covers the connection, the request and the read of the response</item>
+    /// <item>no keep-alive (Connection: close)</item>
+    /// <item>a failure (connection, time out, HTTP status that is not a success) raises a <see cref="WebException"/></item>
+    /// </list>
+    /// </summary>
+    /// <param name="uri">absolute HTTP or HTTPS URI</param>
+    /// <param name="timeOutMs">time out in ms (Timeout.Infinite: no time out)</param>
+    /// <returns></returns>
+    async Task<XPathDocument> LoadHttpDocumentAsync (Uri uri, int timeOutMs)
+    {
+      using (var cancellationTokenSource = new CancellationTokenSource (timeOutMs))
+      using (var request = new HttpRequestMessage (HttpMethod.Get, uri)) {
+        request.Headers.ConnectionClose = true;
+        try {
+          // ResponseContentRead: the whole response is read before SendAsync completes, under the time out
+          using (var response = await s_httpClient.SendAsync (request, HttpCompletionOption.ResponseContentRead, cancellationTokenSource.Token).ConfigureAwait (false)) {
+            if (!response.IsSuccessStatusCode) {
+              throw new WebException ($"LoadHttpDocumentAsync: {uri} returned the HTTP status {(int)response.StatusCode} {response.ReasonPhrase}", WebExceptionStatus.ProtocolError);
+            }
+            using (var stream = await response.Content.ReadAsStreamAsync ().ConfigureAwait (false)) {
+              return new XPathDocument (stream);
+            }
+          }
+        }
+        catch (OperationCanceledException ex) when (cancellationTokenSource.IsCancellationRequested) {
+          throw new WebException ($"LoadHttpDocumentAsync: time out after {timeOutMs} ms for {uri}", ex, WebExceptionStatus.Timeout, null);
+        }
+        catch (HttpRequestException ex) {
+          throw new WebException ($"LoadHttpDocumentAsync: request to {uri} failed", ex, WebExceptionStatus.ConnectFailure, null);
+        }
       }
     }
   }
